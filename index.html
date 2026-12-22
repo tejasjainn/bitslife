@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BITSLife: Pilani simulator</title>
+<meta name="claude:search" content="A BitLife-style life simulator game about being an undergrad at BITS Pilani, for single degree B.E. students and dual degree dualites who get a B.E. branch allotted by CG after first year. Each week players pick a plan such as study hard, balanced, chill or social, spend a few free slots on campus life, clubs, fests and friends, face random events, sit quizzes, midsems and compres, and try to graduate with a good CG and placement. Royal blue and sand interface with a clock tower illustration and lots of campus slang.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0e2e);--ink:light-dark(#141638,#eef0ff);--mut:light-dark(#545a86,#aab0e2);--card:light-dark(#eef0fb,#171a46);--line:light-dark(#d8dbf2,#2b2f6a);--blue:#2335c9;--blue2:light-dark(#2335c9,#7b88ff);--sand:#f2c86b;--pink:#ff2e7e;--good:#1fa866;--bad:#e8452c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.hide{display:none!important}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:600;background:var(--card);white-space:nowrap}
+.up{color:var(--good)}.dn{color:var(--bad)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#intro{min-height:100%;display:flex;flex-direction:column}
+.poster{position:relative;background:var(--blue);color:#fff;overflow:hidden}
+.poster svg{display:block;width:100%;height:min(44vh,400px)}
+.ptxt{position:absolute;left:0;right:0;top:0;padding:clamp(18px,4vw,40px);max-width:1240px;margin:auto}
+.ptxt h1{font-size:clamp(44px,9vw,84px);font-weight:800;letter-spacing:-1px}
+.ptxt p{margin:6px 0 0;max-width:36ch;font-size:17px;opacity:.92}
+#newf{width:100%;max-width:880px;margin:0 auto;padding:22px 16px 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px 18px}
+#newf h2{grid-column:1/-1;font-size:30px}
+#newf label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
+#newf input,#newf select{font-size:16px;min-height:46px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.how{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin:0;padding:0;list-style:none}
+.how li{background:var(--card);border-radius:14px;padding:12px 14px;font-size:14px}
+.how b{display:block;font:700 18px "Baloo 2",sans-serif;color:var(--blue2)}
+.row{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.big{min-height:52px;padding:10px 22px;border:0;border-radius:14px;background:var(--blue);color:#fff;font-weight:700;font-size:17px}
+.big.alt{background:var(--card);color:var(--ink)}
+.note{grid-column:1/-1;font-size:13px;color:var(--mut);margin:0}
+</style>
+<section id="intro">
+  <div class="poster">
+    <svg viewBox="0 0 800 380" preserveAspectRatio="xMidYMax slice" aria-label="Clock tower at sunset over Pilani sand dunes">
+      <rect width="800" height="380" fill="#2335c9"/>
+      <g fill="#fff" opacity=".7"><circle cx="90" cy="60" r="1.6"/><circle cx="210" cy="40" r="1.2"/><circle cx="300" cy="95" r="1.4"/><circle cx="700" cy="40" r="1.3"/><circle cx="760" cy="110" r="1.6"/><circle cx="470" cy="30" r="1.1"/></g>
+      <circle cx="610" cy="170" r="70" fill="#f2c86b"/>
+      <path d="M0 300 Q160 250 330 292 T800 278 V380 H0Z" fill="#e3a547"/>
+      <g fill="#141638">
+        <rect x="40" y="250" width="120" height="60"/><rect x="60" y="232" width="80" height="20"/><path d="M85 232 a15 15 0 0 1 30 0z"/>
+        <rect x="170" y="262" width="90" height="48"/><rect x="510" y="258" width="150" height="52"/><path d="M560 258 a25 25 0 0 1 50 0z"/><rect x="583" y="222" width="4" height="14"/>
+        <rect x="680" y="268" width="90" height="42"/>
+        <rect x="364" y="96" width="56" height="214"/><rect x="356" y="84" width="72" height="16"/><rect x="360" y="300" width="64" height="12"/>
+        <path d="M362 84 L392 34 L422 84Z"/><rect x="390" y="18" width="4" height="18"/>
+      </g>
+      <circle cx="392" cy="128" r="18" fill="#fff"/><path d="M392 128 V116 M392 128 H402" stroke="#141638" stroke-width="3" stroke-linecap="round"/>
+      <g fill="#f2c86b" opacity=".85"><rect x="378" y="170" width="8" height="16" rx="3"/><rect x="398" y="170" width="8" height="16" rx="3"/><rect x="378" y="210" width="8" height="16" rx="3"/><rect x="398" y="210" width="8" height="16" rx="3"/><rect x="378" y="250" width="8" height="16" rx="3"/><rect x="398" y="250" width="8" height="16" rx="3"/></g>
+      <path d="M0 330 Q220 300 420 334 T800 322 V380 H0Z" fill="#f2c86b"/>
+      <path d="M640 312 q10-14 20 0 q-10 6-20 0z M652 300 l4-10 l3 10" fill="#141638"/>
+      <text x="436" y="300" fill="#fff" font-size="13" font-family="Inter" opacity=".85">Clock Tower</text>
+    </svg>
+    <div class="ptxt">
+      <h1>BITSLife</h1>
+      <p>Single degree or dualite: ghot or chill, join a dept, survive compres, find your wingies, chase Day 0.</p>
+    </div>
+  </div>
+  <form id="newf" autocomplete="off">
+    <h2>Create your BITSian</h2>
+    <label>Name<input id="fName" maxlength="28" placeholder="Leave blank for a random name"></label>
+    <label>Gender<select id="fG"><option value="m">Male</option><option value="f">Female</option><option value="o">Non-binary</option></select></label>
+    <label>Interested in<select id="fPref"><option value="any">Everyone</option><option value="f">Women</option><option value="m">Men</option><option value="none">Not looking for romance</option></select></label>
+    <label>Branch<select id="fBr">
+      <option value="rand">Roll my BITSAT score</option>
+      <optgroup label="Single degree (B.E., 4 years)"><option value="A7">A7 Computer Science</option><option value="AA">AA Electronics &amp; Comm (ECE)</option><option value="A3">A3 Electrical &amp; Electronics (EEE)</option><option value="A8">A8 Electronics &amp; Instru (ENI)</option><option value="A4">A4 Mechanical</option><option value="A1">A1 Chemical</option><option value="A2">A2 Civil</option></optgroup>
+      <optgroup label="Dual degree (MSc + B.E., 5 years)"><option value="B3">B3 MSc Economics</option><option value="B4">B4 MSc Mathematics</option><option value="B5">B5 MSc Physics</option><option value="B2">B2 MSc Chemistry</option><option value="B1">B1 MSc Biological Sciences</option></optgroup>
+    </select></label>
+    <label>Home state<select id="fHome"></select></label>
+    <label>Family budget<select id="fFam"><option value="3000">Tight (₹3k/month)</option><option value="5000" selected>Comfortable (₹5k/month)</option><option value="8000">Loaded (₹8k/month)</option></select></label>
+    <ul class="how">
+      <li><b>1. Pick a weekly plan</b>Study hard, balanced, chill, social, hustle or club grind. Study hard really does raise your CG.</li>
+      <li><b>2. Use 3 free slots</b>Connu, gym, dates, clubs, extra ghot sessions, anything.</li>
+      <li><b>3. Hit Next week</b>Events, fests and exams happen. Graduate with the best story.</li>
+    </ul>
+    <div class="row"><button class="big" type="submit">Start life at Pilani</button><button class="big alt hide" type="button" id="cont">Continue saved life</button></div>
+    <p class="note">A fan-made game. Company names are parodies. Your progress saves in this browser.</p>
+  </form>
+</section>
+
+<style>
+#game{height:100dvh;display:flex;flex-direction:column}
+.top{background:var(--blue);color:#fff;padding:10px 14px 12px}
+.tin{max-width:1100px;margin:auto;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.who{display:flex;gap:10px;align-items:center;flex:1 1 260px}
+.av{width:46px;height:46px;border-radius:50%;background:var(--sand);color:#141638;display:grid;place-items:center;font:800 20px "Baloo 2",sans-serif;flex:none}
+.who h2{font-size:24px}
+.sub{font-size:13px;opacity:.88}
+.top .chip{background:rgba(255,255,255,.14);color:#fff}
+.top .chip.cg{background:var(--sand);color:#141638}
+.tb{display:flex;gap:6px}
+.tb button{min-height:40px;padding:4px 12px;border-radius:10px;border:0;background:rgba(255,255,255,.16);color:#fff;font-weight:600;font-size:14px}
+.mid{flex:1;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);max-width:1100px;width:100%;margin:auto}
+@media(min-width:860px){.mid{grid-template-columns:minmax(0,1fr) 300px;gap:18px;padding:0 14px}}
+.log{overflow-y:auto;padding:12px 14px 20px}
+.lg{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.lg .chip{margin:4px 4px 0 0;font-size:12px}
+.lh{margin:16px 0 4px;font:700 18px "Baloo 2",sans-serif;color:var(--blue2)}
+.lg.big2{font-weight:600}
+.lg.bad{color:var(--bad)}
+.side{overflow-y:auto;border-top:1px solid var(--line);padding:8px 14px 8px}
+@media(min-width:860px){.side{border:0;padding-top:16px}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px 16px}
+@media(min-width:860px){.stats{grid-template-columns:1fr}}
+.st{font-size:13px;font-weight:600;display:grid;grid-template-columns:62px minmax(0,1fr) 30px;gap:8px;align-items:center}
+.st b{height:10px;border-radius:9px;background:var(--card);overflow:hidden;display:block}
+.st i{display:block;height:100%;border-radius:9px;transition:width .4s}
+.st span:last-child{text-align:end;color:var(--mut)}
+.plan{margin-top:8px}
+.plan p{margin:0 0 4px;font-size:13px;font-weight:600;color:var(--mut)}
+.pl{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+@media(min-width:860px){.pl{flex-wrap:wrap}}
+.pl button{flex:none;min-height:40px;padding:6px 12px;border-radius:99px;border:2px solid var(--line);background:var(--bg);font-size:14px;font-weight:600}
+.pl button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.bar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:8px 10px max(10px,env(safe-area-inset-bottom));border-top:1px solid var(--line);max-width:1100px;width:100%;margin:auto}
+.bar button{min-height:54px;border:0;border-radius:12px;background:var(--card);font-size:13px;font-weight:700;padding:4px 2px}
+.bar #bNext{background:var(--pink);color:#fff;font-size:15px;line-height:1.1}
+.bar #bNext small{display:block;font-size:11px;font-weight:600;opacity:.9}
+</style>
+<section id="game" class="hide">
+  <header class="top"><div class="tin">
+    <div class="who"><div class="av" id="av"></div><div><h2 id="gName"></h2><div class="sub" id="gSub"></div></div></div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px"><span class="chip" id="gWhen"></span><span class="chip cg" id="gCG"></span><span class="chip" id="gMoney"></span></div>
+    <div class="tb"><button id="bProfile">Profile</button><button id="bGloss">Lingo</button></div>
+  </div></header>
+  <div class="mid">
+    <div class="log" id="log" aria-live="polite"></div>
+    <div class="side">
+      <div class="stats" id="stats"></div>
+      <div class="plan"><p id="planTxt">This week's plan</p><div class="pl" id="plans"></div></div>
+    </div>
+  </div>
+  <nav class="bar">
+    <button data-tab="acad">Acads</button>
+    <button data-tab="campus">Campus</button>
+    <button data-tab="clubs">Clubs</button>
+    <button id="bNext">Next week<small id="slotTxt"></small></button>
+    <button data-tab="people">People</button>
+    <button data-tab="career">Career</button>
+  </nav>
+</section>
+
+<style>
+#sw{position:fixed;inset:0;background:rgba(8,10,40,.55);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+@media(min-width:700px){#sw{align-items:center}}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:88dvh;overflow-y:auto;border-radius:22px 22px 0 0;padding:16px 16px 22px}
+@media(min-width:700px){.sheet{border-radius:22px}}
+.sh{display:flex;justify-content:space-between;gap:10px;align-items:start;margin-bottom:8px}
+.sh h3{font-size:26px;color:var(--blue2)}
+#shX{min-height:40px;padding:4px 12px;border-radius:10px;border:0;background:var(--card);font-weight:600}
+.banner{background:var(--card);border-left:4px solid var(--pink);padding:8px 12px;border-radius:10px;margin:6px 0 10px;font-size:15px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:start;min-height:54px;padding:10px 14px;border:2px solid var(--line);border-radius:14px;background:var(--bg)}
+.opt:hover:not(:disabled){border-color:var(--blue2)}
+.opt:disabled{opacity:.45;cursor:not-allowed}
+.opt b{display:block;font-weight:600}
+.opt small{display:block;color:var(--mut);font-size:13px}
+.opt .cost{flex:none;font-size:12px;font-weight:700;color:var(--blue2)}
+.opt.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+.opt.pri small,.opt.pri .cost{color:#fff}
+.sheet p{margin:6px 0}
+.sheet table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.sheet td,.sheet th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:start}
+.sheet th{color:var(--mut);font-weight:600;font-size:12px}
+.pb{height:10px;background:var(--card);border-radius:9px;overflow:hidden;margin-top:4px}
+.pb i{display:block;height:100%;background:var(--blue2)}
+.gr{font-weight:800}
+.sec{font:700 15px "Baloo 2",sans-serif;color:var(--mut);margin:14px 0 2px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:14px}
+.kv span:nth-child(odd){color:var(--mut)}
+.cgb{display:flex;align-items:end;gap:6px;height:90px;margin-top:8px}
+.cgb div{flex:1;background:var(--blue2);border-radius:6px 6px 0 0;font-size:11px;color:#fff;text-align:center;padding-top:2px}
+.gl dt{font-weight:700;margin-top:8px}.gl dd{margin:0;color:var(--mut);font-size:14px}
+</style>
+<div id="sw" class="hide"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
+  <div class="sh"><h3 id="shT"></h3><button id="shX">Close</button></div>
+  <div id="shB"></div>
+</div></div>
+
+<style>
+#end{min-height:100%}
+.eh{background:var(--blue);color:#fff;padding:clamp(24px,5vw,52px) 16px}
+.eh>div,.eb{max-width:880px;margin:auto}
+.eh h1{font-size:clamp(36px,7vw,56px)}
+.eh p{font-size:17px;opacity:.9;margin:8px 0 0}
+.efig{display:flex;flex-wrap:wrap;gap:22px;margin-top:18px}
+.efig div{font-size:13px;opacity:.85}.efig b{display:block;font:800 36px "Baloo 2",sans-serif;color:var(--sand)}
+.eb{padding:20px 16px 40px}
+.eb h2{font-size:26px;margin:18px 0 8px}
+.ribs{display:flex;flex-wrap:wrap;gap:8px}
+.ribs span{padding:6px 12px;border-radius:99px;background:var(--sand);color:#141638;font-weight:700;font-size:14px}
+.eb ul{padding-left:20px}
+</style>
+<section id="end" class="hide">
+  <div class="eh"><div><h1 id="eT"></h1><p id="eS"></p><div class="efig" id="eF"></div></div></div>
+  <div class="eb">
+    <h2>Your BITS story</h2><ul id="eL"></ul>
+    <h2>Ribbons</h2><div class="ribs" id="eR"></div>
+    <div class="row" style="margin-top:24px"><button class="big" id="eNew">Start a new life</button><button class="big alt" id="eCopy">Copy summary</button></div>
+  </div>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const P=a=>a[Math.floor(Math.random()*a.length)];
+const C=(v,lo=0,hi=100)=>Math.max(lo,Math.min(hi,Math.round(v)));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='bitslife.v2',SLOTS=3;
+const STN={health:'Health',mood:'Mood',smarts:'Smarts',social:'Social',stress:'Stress'};
+const STC={health:'#1fa866',mood:'#f2c86b',smarts:'#5b6cff',social:'#ff2e7e',stress:'#e8452c'};
+const SKN={coding:'Coding',eca:'ECA',lead:'Leadership',fit:'Fitness',proj:'Projects',research:'Research',cat:'CAT prep',gre:'GRE prep',startup:'Startup'};
+const BR={A7:'Computer Science',AA:'Electronics & Comm',A3:'Electrical & Electronics',A8:'Electronics & Instru',A4:'Mechanical',A1:'Chemical',A2:'Civil'};
+const MSC={B3:'Economics',B4:'Mathematics',B5:'Physics',B2:'Chemistry',B1:'Biological Sciences'};
+const CUT={A7:335,AA:318,A3:302,B3:298,A8:290,B4:285,B5:279,A4:276,B2:265,A1:262,B1:254,A2:250};
+const ALLOT=[['A7',9.1],['AA',8.7],['A3',8.3],['A8',7.9],['A4',7.5],['A1',7.0],['A2',0]];
+const CIRC=['A7','AA','A3','A8'];
+const STATES=['Rajasthan','Delhi','Maharashtra','Karnataka','Tamil Nadu','Telangana','Andhra Pradesh','Uttar Pradesh','West Bengal','Kerala','Gujarat','Punjab','Haryana','Madhya Pradesh','Bihar','Odisha','Assam','Jharkhand'];
+const BHM=['Ram','Budh','Shankar','Vyas','Krishna','Gandhi','Bhagirath','Malviya','Ashok','Rana Pratap','Vishwakarma','Srinivasa Ramanujan'];
+const NM={m:['Aarav','Vihaan','Ishaan','Arjun','Kabir','Rohan','Aditya','Siddharth','Karthik','Pranav','Harsh','Yash','Ankit','Rahul','Nikhil','Varun','Abhinav','Shreyas','Tanmay','Dhruv','Aniket','Sahil'],f:['Ananya','Diya','Ishita','Saanvi','Riya','Aditi','Kavya','Meera','Sneha','Tanvi','Pooja','Nandini','Shreya','Aishwarya','Ira','Mrinalini','Trisha','Nidhi','Kriti','Lavanya']};
+const SUR=['Sharma','Reddy','Iyer','Agarwal','Gupta','Nair','Patel','Mehta','Rao','Singh','Jain','Bansal','Kulkarni','Menon','Das','Chatterjee','Mishra','Goyal','Verma','Pillai','Saxena','Bhat'];
+const TRAITS=['a certified ghotu who mugs 14 hours a day','the chillest soul in the wing','a Valorant addict','a fest-dept workaholic','a gym freak','an aspiring founder','the wing meme lord','a 10-pointer in the making','a guitar-at-2-AM type','a dualite who already wants A7'];
+
+const Y1=[[['MATH F111','Mathematics I',4],['PHY F111','Mech, Osc & Waves',3],['CHEM F111','General Chemistry',3],['BIO F111','General Biology',3],['BITS F110','Engineering Graphics',2],['EEE F111','Electrical Sciences',3]],
+[['MATH F112','Mathematics II',4],['MATH F113','Probability & Statistics',3],['CS F111','Computer Programming',4],['BITS F111','Thermodynamics',3],['ME F112','Workshop Practice',2],['BITS F112','Technical Report Writing',2]]];
+const MSCC={
+B3:[['ECON F211','Principles of Economics',3],['ECON F212','Fundamentals of Finance & Accounts',3],['ECON F213','Math & Statistical Methods',3],['ECON F214','Economic Environment of Business',3],['ECON F215','Financial Management',3],['ECON F241','Econometric Methods',3],['ECON F242','Microeconomics',3],['ECON F243','Macroeconomics',3],['ECON F244','Economics of Growth & Development',3],['ECON F312','Money, Banking & Financial Markets',3]],
+B4:[['MATH F213','Discrete Mathematics',3],['MATH F214','Elementary Real Analysis',3],['MATH F215','Algebra I',3],['MATH F231','Number Theory',3],['MATH F241','Mathematical Methods',3],['MATH F242','Operations Research',3],['MATH F243','Graphs & Networks',3],['MATH F244','Measure & Integration',3],['MATH F311','Introduction to Topology',3],['MATH F312','Ordinary Differential Equations',3]],
+B5:[['PHY F211','Classical Mechanics',3],['PHY F212','Electromagnetic Theory I',3],['PHY F213','Optics',3],['PHY F214','Electricity & Optics Lab',2],['PHY F215','Intro to Astronomy',3],['PHY F241','Electromagnetic Theory II',3],['PHY F242','Quantum Mechanics I',3],['PHY F243','Math Methods of Physics',3],['PHY F244','Modern Physics Lab',2],['PHY F311','Quantum Mechanics II',3]],
+B2:[['CHEM F211','Physical Chemistry I',3],['CHEM F212','Organic Chemistry I',3],['CHEM F213','Physical Chemistry II',3],['CHEM F214','Inorganic Chemistry I',3],['CHEM F241','Inorganic Chemistry II',3],['CHEM F242','Chemical Experimentation I',2],['CHEM F243','Organic Chemistry II',3],['CHEM F244','Physical Chemistry III',3],['CHEM F311','Organic Chemistry III',3],['CHEM F312','Physical Chemistry IV',3]],
+B1:[['BIO F211','Biological Chemistry',3],['BIO F212','Microbiology',3],['BIO F213','Cell Biology',3],['BIO F214','Integrated Biology',3],['BIO F215','Biophysics',3],['BIO F241','Ecology & Environment',3],['BIO F242','Intro to Bioinformatics',3],['BIO F243','Genetics',3],['BIO F244','Instrumental Methods of Analysis',3],['BIO F311','Recombinant DNA Technology',3]]};
+const CDC={
+A7:[['CS F211','Data Structures & Algorithms',4],['CS F213','Object Oriented Programming',4],['CS F214','Logic in Computer Science',3],['CS F215','Digital Design',4],['CS F222','Discrete Structures for CS',3],['CS F212','Database Systems',4],['CS F241','Microprocessors & Interfacing',4],['CS F342','Computer Architecture',4],['MATH F211','Mathematics III',3],['CS F351','Theory of Computation',3],['CS F372','Operating Systems',3],['CS F303','Computer Networks',4],['CS F363','Compiler Construction',3],['CS F364','Design & Analysis of Algorithms',3],['CS F301','Principles of Prog Languages',2],['CS F320','Foundations of Data Science',3]],
+AA:[['ECE F211','Electrical Machines',4],['ECE F212','Electromagnetic Theory',3],['ECE F214','Electronic Devices',3],['ECE F215','Digital Design',4],['MATH F211','Mathematics III',3],['ECE F241','Microprocessors & Interfacing',4],['ECE F242','Control Systems',3],['ECE F243','Signals & Systems',3],['ECE F244','Microelectronic Circuits',3],['ECE F311','Communication Systems',4],['ECE F314','EM Fields & Microwaves',4],['ECE F341','Analog Electronics',4],['ECE F343','Communication Networks',3],['ECE F344','Information Theory & Coding',3],['ECE F434','Digital Signal Processing',4],['ECE F418','Modern Comm Technologies',3]],
+A3:[['EEE F211','Electrical Machines',4],['EEE F212','Electromagnetic Theory',3],['EEE F214','Electronic Devices',3],['EEE F215','Digital Design',4],['MATH F211','Mathematics III',3],['EEE F241','Microprocessors & Interfacing',4],['EEE F242','Control Systems',3],['EEE F243','Signals & Systems',3],['EEE F244','Microelectronic Circuits',3],['EEE F311','Communication Systems',4],['EEE F312','Power Systems',4],['EEE F341','Analog Electronics',4],['EEE F342','Power Electronics',4],['EEE F422','Modern Control Systems',3],['EEE F434','Digital Signal Processing',4],['EEE F426','Power System Protection',3]],
+A8:[['INSTR F211','Electrical Machines',4],['INSTR F212','Electromagnetic Theory',3],['INSTR F214','Electronic Devices',3],['INSTR F215','Digital Design',4],['MATH F211','Mathematics III',3],['INSTR F241','Microprocessors & Interfacing',4],['INSTR F242','Control Systems',3],['INSTR F243','Signals & Systems',3],['INSTR F244','Microelectronic Circuits',3],['INSTR F311','Electronic Instrumentation',4],['INSTR F312','Transducers & Measurement',3],['INSTR F341','Analog Electronics',4],['INSTR F342','Power Electronics',4],['INSTR F343','Industrial Instrumentation',3],['INSTR F432','Medical Instrumentation',3],['INSTR F419','Virtual Instrumentation',3]],
+A4:[['ME F211','Mechanics of Solids',3],['ME F212','Fluid Mechanics',3],['ME F213','Materials Science & Engg',2],['ME F214','Applied Thermodynamics',3],['MATH F211','Mathematics III',3],['ME F217','Kinematics & Dynamics of Machinery',3],['ME F218','Advanced Mechanics of Solids',3],['ME F219','Manufacturing Processes',3],['ME F220','Heat Transfer',3],['ME F241','Machine Design & Drawing',3],['ME F242','IC Engines',3],['ME F243','Production Techniques',3],['ME F244','Engineering Optimization',3],['ME F341','Prime Movers & Fluid Machines',3],['ME F342','Computer Aided Design',3],['ME F343','Mechanical Vibrations',3]],
+A1:[['CHE F211','Chemical Process Calculations',3],['CHE F212','Fluid Mechanics',3],['CHE F213','Chemical Engg Thermodynamics',3],['CHE F214','Engineering Chemistry',3],['MATH F211','Mathematics III',3],['CHE F241','Heat Transfer',3],['CHE F242','Numerical Methods for ChE',3],['CHE F243','Material Science & Engg',3],['CHE F244','Separation Processes I',3],['CHE F311','Kinetics & Reactor Design',3],['CHE F312','Chemical Engg Lab I',2],['CHE F313','Separation Processes II',3],['CHE F314','Process Design Principles',3],['CHE F341','Process Control',3],['CHE F342','Process Plant Safety',3],['CHE F343','Process Design Decisions',3]],
+A2:[['CE F211','Mechanics of Solids',3],['CE F212','Transport Phenomena',3],['CE F213','Surveying',3],['CE F214','Construction Materials',3],['MATH F211','Mathematics III',3],['CE F230','Civil Engg Materials',3],['CE F241','Analysis of Structures',3],['CE F242','Construction Planning',3],['CE F243','Soil Mechanics',3],['CE F244','Highway Engineering',3],['CE F312','Hydraulics Engineering',3],['CE F313','Foundation Engineering',3],['CE F320','Design of RC Structures',3],['CE F321','Engineering Hydrology',3],['CE F342','Water & Wastewater Treatment',3],['CE F343','Design of Steel Structures',3]]};
+const DEL={A7:[['CS F407','Artificial Intelligence',3],['CS F415','Data Mining',3],['CS F425','Deep Learning',3],['CS F422','Parallel Computing',3],['CS F469','Information Retrieval',3]],def:[['BITS F464','Machine Learning',3],['BITS F312','Neural Networks & Fuzzy Logic',3],['BITS F327','AI for Robotics',3],['BITS F463','Cryptography',3],['BITS F364','Human Computer Interaction',3],['BITS F415','Intro to MEMS',3],['BITS F468','Robotics',3],['BITS F343','Fuzzy Logic & Applications',3]]};
+const OEL=[['ECON F354','Derivatives & Risk Management',3],['MGTS F211','Principles of Management',3],['ECON F355','Business Analysis & Valuation',3],['BITS F385','Intro to Gender Studies',3],['GS F234','Development Economics',3],['ECON F341','Public Finance',3],['FIN F311','Derivatives & Risk Mgmt II',3]];
+const HELS={chill:[['HSS F340','Popular Literature',3],['HSS F222','Linguistics',3],['HSS F325','Cinematic Adaptation',3],['GS F221','Business Communication',3],['HSS F329','Hindi Cinema',3]],cool:[['HSS F334','Theatre & Performance',3],['HSS F363','Intro to Mass Communication',3],['HSS F346','International Relations',3],['HSS F399','Humanistic Theories of Science',3],['HSS F345','Creative Writing',3]],hard:[['HSS F236','Symbolic Logic',3],['HSS F235','Intro to Psychology',3],['HSS F337','Contemporary India',3],['HSS F313','Indian Philosophy',3],['HSS F332','Cognitive Anthropology',3]]};
+const CLUBS=[['dram','Dramatics Club','eca'],['music','Music Club','eca'],['dance','Dance Club','eca'],['photog','Photography Club','eca'],['elas','ELAS (English Language Activities Society)','eca'],['hindi','Hindi Tarang','eca'],['csa','Coding Club','coding'],['robo','Robotics Club','coding'],['quiz','Quiz Club','smarts'],['nss','NSS','lead']];
+const DEPTS=[['dvm','Dept of Visual Media (DVM)'],['recnacc','Recnacc (Reception & Accommodation)'],['sponz','Sponz (Sponsorship & Marketing)'],['controls','Dept of Controls'],['adp','Dept of Art, Design & Publicity']];
+const RANKS=['Junior','Coordi','Core member','Head'];
+const WEEKS=[['Registration week','reg'],['Week 2 · Tuts begin','w'],['Week 3 · Quiz 1','quiz'],['Week 5 · Pre-midsem','w'],['Midsem week','mid'],['Week 8 · Fest week','fest'],['Week 10 · Quiz 2','quiz'],['Week 12 · Labs & evals','w'],['Week 14 · Compre prep','w'],['Compre week','compre']];
+const GP=[['A',10,79],['A-',9,69],['B',8,58],['B-',7,50],['C',6,42],['C-',5,35],['D',4,28],['E',2,20],['NC',0,0]];
+const PLANS={
+ study:{n:'Study hard',d:'Library till closing. Big CG boost, more stress.',fx:{prep:12,smarts:1,stress:6,mood:-2,social:-1},t:['Library till it closed, every single day. You can feel the CG rising.','A full ghot week. Your notes are colour-coded now.','You lived in the library. The guard knows your name.']},
+ bal:{n:'Balanced',d:'Lectures, tuts, a little fun. Steady CG.',fx:{prep:8,stress:1,mood:1},t:['Attended lectures, did tuts, still made it to Connu. Balanced.','A normal BITS week: classes, chai, a little ghot.']},
+ chill:{n:'Chill',d:'Sleep, Netflix, recover. Prep barely moves.',fx:{prep:2,stress:-9,mood:5,health:3},t:['Slept 11 hours a day. Zero regrets, some regrets.','Netflix, naps and Maggi. Your stress melted.']},
+ social:{n:'Social',d:'Wing, Connu, parties. Friends and mood.',fx:{prep:3,social:5,mood:4,money:-300,stress:-3},t:['Connu every night, wing parties every weekend. Everyone knows you.','You were the life of the wing this week.']},
+ hustle:{n:'Hustle',d:'Leetcode, projects, internships. Career up.',fx:{prep:4,coding:3,proj:0,stress:3},t:['Leetcode grind and side-project commits all week.','Applied to 12 internships and solved 20 problems.']},
+ club:{n:'Club grind',d:'All-in on your clubs and depts. Rep up.',fx:{prep:3,stress:2,health:-1,social:2},t:['Practice, meetings, 2 AM posters. Club life.','You basically lived in the SAC this week.']}};
+const GLOSS=[['CG','Cumulative Grade Point Average, out of 10.'],['SGPA','Your GPA for a single sem.'],['Compre','Comprehensive exam: the big end-sem paper.'],['Midsem','Mid-semester exam.'],['Ghot / ghotu','To mug up hard / someone who does it all the time.'],['Fundae','Advice, insider gyaan, the real info.'],['Wingie','Someone who lives in your hostel wing.'],['Bhawan','Hostel.'],['Dualite','A dual degree student: MSc first, then a B.E. branch allotted by CG after first year. Five years in Pilani.'],['Allotment','The end-of-first-year process where dualites get their B.E. branch based on CG.'],['Single degree','A plain B.E. student. Four years, out before the dualites.'],['Connu','Connaught: the campus market, chai, Maggi and gossip HQ.'],['ANC','All Night Canteen, for 2 AM cravings.'],['Medc','Medical Centre.'],['SAC','Student Activity Centre: gym, club rooms, practice halls.'],['FD / LTC / NAB','Academic buildings: Faculty Divisions, Lecture Theatre Complex, New Academic Block.'],['IC','Instructor in Charge of a course.'],['CDC','Compulsory Discipline Course.'],['DEL / HEL / OEL','Discipline, Humanities and Open electives.'],['NC','Not Cleared. The grade nobody wants.'],['PYQs','Previous year question papers.'],['PS-1 / PS-2','Practice School: the summer and final-year internships.'],['PPO','Pre-placement offer from your PS-2 or internship company.'],['SOP / LOP / DOP','Study, Lab and Design Oriented Projects with a prof.'],['BOSM','The sports fest.'],['Oasis','The cultural fest, with pronites.'],['APOGEE','The tech fest.'],['Pronite','The headline night concert at a fest.'],['Coordi','Coordinator in a club or dept.'],['Sponz / Recnacc / DVM','Fest departments: sponsorship, reception & accommodation, visual media.'],['Junta','People, the crowd.'],['Dope','Excellent.'],['Fachcha','Fresher.'],['Bhaiya / Didi','Senior.'],['Day 0','The first, biggest day of placements.'],['SU','Student Union.'],['Aandhi','A Pilani sandstorm.']];
+
+let S=null,Q=[],BTN=[],locked=false;
+
+/* ---------- helpers ---------- */
+const yr=()=>Math.ceil(S.sem/2);
+const semR=()=>S.sem%2?'I':'II';
+const ppl=r=>S.ppl.filter(p=>p.role===r);
+const W=()=>P(ppl('wingie'))||{n:'your wingie',bond:50};
+const senior=()=>ppl('senior')[0];
+const partner=()=>ppl('partner')[0];
+const crush=()=>ppl('crush')[0];
+const first=p=>p.n.split(' ')[0];
+const fmt=n=>(n<0?'−':'')+'₹'+Math.abs(Math.round(n)).toLocaleString('en-IN');
+const brName=()=>S.dual?`MSc ${MSC[S.msc]}${S.br?' + B.E. '+BR[S.br]:' (B.E. allotment after Y1)'}`:`B.E. ${BR[S.br]}`;
+function mkName(g){return P(NM[g==='o'?P(['m','f']):g])+' '+P(SUR)}
+function person(role,g,x){return Object.assign({id:'p'+Math.random().toString(36).slice(2,8),n:mkName(g),g,role,bond:R(40,60)},x||{})}
+function bond(p,v){if(p&&p.id)p.bond=C(p.bond+v)}
+function ef(o){for(const k in o){const v=o[k];if(k in S.st)S.st[k]=C(S.st[k]+v);else if(k==='money')S.money+=v;else if(k in S.sk)S.sk[k]=C(S.sk[k]+v);else if(k==='prep')S.prep=C(S.prep+v)}}
+function snap(){return JSON.stringify({st:S.st,sk:S.sk,m:S.money,p:S.prep})}
+function diffs(b){b=JSON.parse(b);const o=[];const dp=S.prep-b.p;if(dp)o.push(['Prep',dp,dp]);for(const k in S.st){const d=S.st[k]-b.st[k];if(d)o.push([STN[k],d,k==='stress'?-d:d])}for(const k in S.sk){const d=S.sk[k]-b.sk[k];if(d)o.push([SKN[k],d,d])}const dm=S.money-b.m;if(dm)o.push(['Money',dm,dm]);return o}
+function chips(d){return d.map(([n,v,good])=>`<span class="chip ${good>0?'up':'dn'}">${n==='Money'?(v>0?'+':'')+fmt(v):(v>0?'+':'')+v+' '+n}</span>`).join('')}
+function addLog(t,d,cls){if(!t)return;S.log.push({t,d:d||[],c:cls||''});if(S.log.length>400)S.log.splice(0,S.log.length-400)}
+function head(t){S.log.push({h:t})}
+function rib(n){if(!S.rib.includes(n)){S.rib.push(n);addLog(`Ribbon unlocked: ${n}`,[],'big2')}}
+function when(){const wk=WEEKS[Math.min(S.w,WEEKS.length-1)];let n=wk[0];if(wk[1]==='fest')n=S.sem%2?'Oasis week':'APOGEE week';if(S.w===1&&S.sem%2)n='Week 2 · BOSM';if(S.ps2==='ps'&&S.sem===S.N)n=n.replace('Midsem week','PS-2 midsem eval').replace('Compre week','PS-2 final viva').replace('Quiz','PS-2 quiz');return `Y${yr()} · Sem ${semR()} · ${n}`}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}}
+
+/* ---------- courses ---------- */
+function crs(a,x){return Object.assign({code:a[0],n:a[1],u:a[2],t:a[3]||'',d:R(-7,5),q:[],mid:null,comp:null,lab:0,easy:false},x||{})}
+function genCourses(){
+  const s=S.sem,N=S.N;let L=[];
+  if(s<=2)L=Y1[s-1].slice();
+  else if(s===N&&S.ps2==='ps')L=[['BITS F412','Practice School II',16,'ps']];
+  else{
+    if(S.dual){
+      if(s<=4)L=MSCC[S.msc].slice((s-3)*5,(s-2)*5);
+      else{if(!S.br)autoAllot();const be=S.beList||CDC[S.br];const sl=[[0,5],[5,10],[10,13],[13,16],[16,16],[16,16]][s-5]||[16,16];L=be.slice(sl[0],sl[1])}
+    }else{const sl={3:[0,5],4:[5,10],5:[10,13],6:[13,16]}[s]||[16,16];L=CDC[S.br].slice(sl[0],sl[1])}
+    const pool=(DEL[S.br]||[]).concat(DEL.def,OEL).filter(c=>!S.taken.includes(c[0]));
+    while(L.length<(s>=N-1?4:5)&&pool.length)L.push(pool.splice(R(0,pool.length-1),1)[0]);
+    if(s===N&&S.ps2==='thesis')L=[['BITS F421T','Thesis',9,'th']].concat(L.slice(0,2));
+  }
+  L.forEach(c=>S.taken.push(c[0]));
+  S.courses=L.map(c=>crs(c));
+  S.prep=R(12,22);
+}
+function bestAllot(){return (ALLOT.find(a=>S.cg>=a[1])||ALLOT[ALLOT.length-1])[0]}
+function setBr(b){S.br=b;S.id=`2026${S.msc}${b}${S.num}P`;S.beList=CDC[b].filter(c=>!S.taken.includes(c[0]));if(b==='A7')S.sk.coding=C(S.sk.coding+5)}
+function autoAllot(){setBr(bestAllot())}
+function allotEv(){
+  const best=bestAllot(),i=ALLOT.findIndex(a=>a[0]===best);
+  const ch=ALLOT.slice(i,i+3).map(a=>a[0]);
+  return {title:'Dual degree allotment',html:`<p>The moment every dualite has been sweating over. Your first-year CG is <b>${S.cg.toFixed(2)}</b>, and the allotment list is out.</p><p>The best B.E. branch you can get is <b>${BR[best]}</b>. You could also pick a lower branch you like more.</p>`,opts:ch.map((b,k)=>({l:`B.E. ${BR[b]} (${b})`,s:k===0?'Best you can get':'Lower cutoff, your call',pri:k===0,f:()=>{setBr(b);if(b==='A7')rib('Dualite to A7');ef({mood:k===0?12:6,stress:-10});return k===0?`Allotted ${BR[b]}! Your ID is now ${S.id}. MSc ${MSC[S.msc]} + B.E. ${BR[b]}: the dualite combo is set.`:`You chose ${BR[b]} over the "better" branch. Your ID is now ${S.id}. Follow your heart, they say.`}}))};
+}
+
+/* ---------- new life ---------- */
+function newLife(){
+  const g=$('#fG').value,brv=$('#fBr').value;
+  let code=brv,bitsat;
+  if(brv==='rand'){bitsat=R(250,385);code=Object.keys(CUT).sort((a,b)=>CUT[b]-CUT[a]).find(k=>bitsat>=CUT[k])||'A2'}else bitsat=CUT[code]+R(0,22);
+  const dual=code[0]==='B',num=String(R(1,1650)).padStart(4,'0');
+  const name=$('#fName').value.trim()||mkName(g);
+  S={v:2,name,g,pref:$('#fPref').value,dual,msc:dual?code:null,br:dual?null:code,num,bitsat,N:dual?10:8,
+    id:`2026${code}PS${num}P`,home:$('#fHome').value,hostel:g==='f'?'Meera':P(BHM),sem:1,w:0,turn:0,slots:SLOTS,plan:'bal',prep:15,money:6000,allow:+$('#fFam').value,
+    st:{health:R(65,85),mood:R(58,80),smarts:R(45,72),social:R(30,65),stress:R(15,30)},
+    sk:{coding:code==='A7'?10:R(0,6),eca:0,lead:0,fit:R(0,20),proj:0,research:0,cat:0,gre:0,startup:0},
+    courses:[],taken:[],hist:[],cg:0,prob:0,ppl:[],clubs:[],rib:[],cnt:{connu:0,anc:0,gym:0,fest:0,nc:0,dates:0,study:0},
+    flags:{},cd:{},log:[],place:null,path:null,ps2:null,ps1:null,intern:null,ppo:null,sick:false,hosp:0,over:null,title:null};
+  const wg=g==='o'?P(['m','f']):g,TR=TRAITS.slice();
+  S.ppl.push({id:'mom',n:'Mummy',role:'mom',g:'f',bond:R(70,90)},{id:'dad',n:'Papa',role:'dad',g:'m',bond:R(60,85)});
+  for(let i=0;i<3;i++)S.ppl.push(person('wingie',wg,{tr:TR.splice(R(0,TR.length-1),1)[0]}));
+  S.ppl.push(person('senior',wg,{bond:R(25,40),tr:dual?'a final-year dualite full of fundae':'a final-year with all the fundae'}));
+  genCourses();
+  head(when());
+  addLog(`You're ${S.name}, ID ${S.id}. BITSAT ${S.bitsat} got you ${dual?`MSc ${MSC[S.msc]} as a dualite. Your B.E. branch gets allotted after first year based on your CG, so first-year grades matter a lot.`:`B.E. ${BR[S.br]}.`} Room allotted in ${S.hostel} Bhawan, far from home in ${S.home}.`,[],'big2');
+  addLog('How to play: pick a weekly plan on the right (Study hard boosts CG the most), spend your 3 free slots from the menus below, then hit Next week.');
+  const ws=ppl('wingie');
+  Q.push({title:'Welcome to Pilani!',html:`<p>Orientation done, ID card in hand, mess food tasted (it's... food). Your wingies barge in: ${ws.map(w=>`<b>${esc(w.n)}</b>, ${esc(w.tr)}`).join('; ')}.</p><p>"Connu chalein? Maggi pe treat!"</p>`,opts:[
+    {l:'Midnight Connu run with the wing',s:'Make friends early',f:()=>{ef({social:8,mood:6,money:-120});ws.forEach(w=>bond(w,10));S.cnt.connu++;return 'Chai, Maggi and three hours of "which JEE coaching were you in?" You have a wing now.'}},
+    {l:'Unpack and sleep, big day tomorrow',s:'Rest up',f:()=>{ef({health:6,stress:-5});return 'You sleep like a fachcha who has no idea what compres are yet.'}},
+    {l:'Call home, a little homesick',s:'Mummy picks up on the first ring',f:()=>{ef({mood:5});bond(S.ppl[0],6);return 'Mummy asks if you ate. Twice. You feel better.'}}]});
+  begin();save();render();showNext();
+}
+
+/* ---------- week flow ---------- */
+function enterWeek(){
+  head(when());
+  const k=WEEKS[S.w][1],N=S.N;
+  if(S.dual&&S.sem>=3&&!S.br&&S.w===0)Q.push(allotEv());
+  if(k==='reg')regWeek();
+  if(S.w===1&&S.sem%2)Q.push(bosm());
+  if(k==='fest')Q.push(S.sem%2?oasis():apogee());
+  if(k==='mid'||k==='compre')addLog(k==='mid'?'Midsems are here. The library is full, the ANC is fuller.':'Compres. The whole campus smells of fear and Red Bull.',[],'big2');
+  if(S.sem===N-1&&S.w===1&&!S.place&&!S.path)Q.push(placement(false));
+  if(S.sem===N&&S.w===2&&!S.place&&S.flags.sat&&!S.path)Q.push(placement(true));
+  if(S.sem===5&&S.w===3)Q.push(suElection());
+  if(S.sem===2&&S.w===2&&S.pref!=='none'&&!crush()&&!partner())spawnCrush('during a Connu chai break');
+  if(Math.random()<.65)randEvent();
+}
+function weekly(){
+  S.turn++;
+  const k=WEEKS[S.w][1],ex=['quiz','mid','compre'].includes(k);
+  const pl=PLANS[S.plan]||PLANS.bal;
+  const b=snap();
+  ef(pl.fx);
+  if(S.plan==='study'){S.cnt.study++;if(S.cnt.study>=40)rib('Library Resident')}
+  if(S.plan==='social')ppl('wingie').forEach(w=>bond(w,3));
+  if(S.plan==='hustle'&&Math.random()<.3)ef({proj:1});
+  if(S.plan==='club'){S.clubs.forEach(c=>c.rep=C(c.rep+7));ef(S.clubs.length?{eca:2,lead:1}:{})}
+  S.money-=R(200,450);
+  if(S.turn%4===0){S.money+=S.allow;addLog(`Allowance from home credited: ${fmt(S.allow)}.`)}
+  let st=ex?(k==='quiz'?4:8):-3;if(S.st.mood>60)st-=3;if(S.st.health<35)st+=3;
+  const md=(S.st.stress>75?-5:0)+(S.st.social<20?-3:0)+(S.money<0?-6:0);
+  const hl=(S.st.stress>85?-4:0)+(S.sick?-6:1)+(S.sk.fit>40?1:0);
+  ef({stress:st,mood:md,health:hl,prep:-2});
+  addLog(`Plan: ${pl.n}. ${P(pl.t)}`,diffs(b));
+  if(S.money<0)addLog('You are broke. Surviving on mess food and borrowed Maggi.',[],'bad');
+  if(S.sick&&Math.random()<.3){S.sick=false;addLog('The fever finally broke on its own.')}
+  if(S.st.health<25&&S.st.health>0)addLog('Health is dangerously low. Pick Chill, sleep, or visit Medc before you collapse.',[],'bad');
+  if(S.st.stress>85)addLog('Stress is through the roof. Switch to Chill for a week or walk to Saraswati Mandir.',[],'bad');
+  if(!S.sick&&S.st.health<45&&Math.random()<.2){S.sick=true;addLog('You caught the viral fever going around the bhawan. Visit Medc.',[],'bad')}
+}
+function nextWeek(){
+  if(locked||!S||S.over||S.w>=WEEKS.length)return;
+  const k=WEEKS[S.w][1];
+  weekly();
+  if(['quiz','mid','compre'].includes(k))exam(k);
+  S.w++;
+  if(S.w>=WEEKS.length)endSem();else enterWeek();
+  S.slots=SLOTS;
+  vitals();
+  save();render();showNext();
+}
+function vitals(){
+  if(S.over)return;
+  if(S.st.health<=0){
+    S.hosp++;
+    if(S.hosp>=3){Q.push({title:'Collapsed, again',html:'<p>Your body finally filed its own compre: you collapsed at the clock tower. The doctors and your parents agree: you are going home on medical leave.</p>',opts:[{l:'See how your story ended',pri:1,end:'medical'}]});return}
+    S.st.health=40;S.st.stress=C(S.st.stress-25);S.sick=false;S.prep=C(S.prep-12);
+    Q.push({title:'Admitted to Medc',html:'<p>You blacked out in the mess queue. A week of drips and bed rest at Medc. Your wingies smuggled in Maggi. A third collapse means medical leave, so take care of yourself.</p>',opts:[{l:'Get back on your feet'}]});
+    addLog('Hospitalised at Medc after collapsing.',[],'bad');
+  }
+}
+
+/* ---------- exams ---------- */
+function ability(c){let a=.3*S.st.smarts+.6*S.prep+.1*(100-S.st.stress)+c.d+R(-8,8);if(c.easy)a+=8;if(S.st.health<30)a-=6;if(S.sick)a-=5;if(S.flags.luck)a+=6;return C(a)}
+function exam(k){
+  const mx={quiz:10,mid:30,compre:40}[k],rows=[];
+  const nm={quiz:'Quiz',mid:'Midsem',compre:'Compre'}[k];
+  S.courses.forEach(c=>{
+    const a=ability(c),m=Math.round(Math.min(mx,Math.max(0,a/100*mx+R(-1,1)))*2)/2,avg=Math.round(mx*R(45,56)/10)/10;
+    if(k==='quiz')c.q.push(m);else if(k==='mid')c.mid=m;else c.comp=m;
+    rows.push([c,m,avg]);
+  });
+  S.flags.luck=false;
+  const best=rows.reduce((a,b)=>b[1]>a[1]?b:a),worst=rows.reduce((a,b)=>b[1]<a[1]?b:a);
+  const good=rows.filter(r=>r[1]>r[2]).length;
+  ef({mood:good>=rows.length/2?5:-5,stress:k==='compre'?-15:-6});
+  addLog(`${nm} done. Above average in ${good} of ${rows.length}. Best: ${best[0].code} (${best[1]}/${mx}). Worst: ${worst[0].code} (${worst[1]}/${mx}).`,[],good>=rows.length/2?'big2':'bad');
+  if(k!=='compre')Q.push({title:`${nm} marks are out`,html:`<p>The marks are up and the wing group is in chaos. "Avg kitna gaya?"</p><table><tr><th>Course</th><th>You</th><th>Avg</th></tr>${rows.map(([c,m,a])=>`<tr><td>${esc(c.code)}<br><small>${esc(c.n)}</small></td><td class="${m>a?'up':'dn'}"><b>${m}</b>/${mx}</td><td>${a}</td></tr>`).join('')}</table><p style="font-size:13px;color:var(--mut)">${good>=rows.length/2?'Keep it up.':'Tip: set your weekly plan to Study hard to push prep up.'}</p>`,opts:[{l:'Okay, back to life'}]});
+}
+function gradeOf(t){return GP.find(g=>Math.max(0,t)>=g[2])}
+function endSem(){
+  const rows=[];let u=0,p=0;
+  S.courses.forEach(c=>{
+    const lab=C(Math.round(ability(c)/10)+Math.floor(c.lab/2),0,10);
+    const tot=Math.round((c.q.reduce((a,b)=>a+b,0)+(c.mid||0)+(c.comp||0)+lab)*10)/10;
+    const g=gradeOf(tot+R(-2,3));
+    rows.push([c,tot,g]);u+=c.u;p+=c.u*g[1];
+    if(g[0]==='NC')S.cnt.nc++;
+  });
+  const sg=Math.round(p/u*100)/100;
+  S.hist.push({sem:S.sem,sg,u,p});
+  const tu=S.hist.reduce((a,h)=>a+h.u,0),tp=S.hist.reduce((a,h)=>a+h.p,0);
+  const old=S.cg;S.cg=Math.round(tp/tu*100)/100;
+  if(S.courses[0].t==='ps')S.ps2g=rows[0][2][0];
+  addLog(`Sem ${S.sem} results: SGPA ${sg.toFixed(2)}, CG ${S.cg.toFixed(2)}${old?` (${S.cg>=old?'up':'down'} from ${old.toFixed(2)})`:''}.`,[],sg>=7?'big2':'bad');
+  if(sg>=9)rib("Dean's List");
+  if(sg>=9.8)rib('Perfect Ten Sem');
+  if(rows.some(r=>r[2][0]==='NC'))addLog('An NC on the grade sheet. You will have to redo that course.',[],'bad');
+  ef({mood:sg>=8?10:sg>=6.5?2:-10,stress:-10});
+  let pr='';
+  if(S.cg<4.5){S.prob++;pr=`<p class="dn"><b>Academic probation (${S.prob}/3).</b> CG below 4.5. Three sems in a row and you are out. Try the Study hard plan.</p>`;addLog(`On academic probation (${S.prob}/3).`,[],'bad')}else S.prob=0;
+  const call=S.cg>=8.5?'"Beta, so proud!" Papa forwards your CG to the family group.':S.cg>=7?'"Good, but Sharma ji ka beta got a 9." Classic.':'"What is happening there?" A long, quiet phone call.';
+  const dualNote=S.dual&&S.sem===2?`<p><b>Allotment CG: ${S.cg.toFixed(2)}.</b> Best possible branch: ${BR[bestAllot()]}. The allotment list comes out next sem.</p>`:'';
+  Q.push({title:`Sem ${S.sem} grade sheet`,html:`<table><tr><th>Course</th><th>Total</th><th>Grade</th></tr>${rows.map(([c,t,g])=>`<tr><td>${esc(c.code)} <small>${esc(c.n)}</small></td><td>${t}</td><td class="gr ${g[1]>=8?'up':g[1]<5?'dn':''}">${g[0]}</td></tr>`).join('')}</table><p style="margin-top:10px"><b>SGPA ${sg.toFixed(2)} · CG ${S.cg.toFixed(2)}</b></p>${dualNote}${pr}<p>${call}</p>`,opts:[{l:'Continue'}]});
+  if(S.prob>=3){Q.push({title:'Discontinued',html:'<p>Three sems of probation. The academic counselling board has decided this is the end of your BITS journey. Your wingies help you pack in silence.</p>',opts:[{l:'See how your story ended',pri:1,end:'drop'}]});return}
+  promotions();
+  breakEvent();
+  if(S.sem===S.N-1&&!S.ps2)Q.push(ps2Choice());
+  S.sem++;
+  if(S.sem>S.N){Q.push({title:'Convocation day',html:`<p>Gown on, cap slightly crooked, parents crying in row twelve. You walk across the stage as a BITS Pilani graduate${S.dual?' with two degrees. Five years, worth it':''}.</p>`,opts:[{l:'See your final story',pri:1,end:'grad'}]});return}
+  S.w=0;genCourses();
+  enterWeek();
+}
+
+/* ---------- scheduled events ---------- */
+function regWeek(){
+  if(S.sem===1)return;
+  if(S.sem===S.N&&S.ps2==='ps'){addLog('You report to your PS-2 station. Formal shoes, ID badge, a desk with your name on it.',[],'big2');return}
+  if(S.sem===2){addLog('Registration done. The timetable has an 8 AM every single day. Of course it does.');return}
+  const H=k=>HELS[k].find(c=>!S.taken.includes(c[0]))||HELS[k][0];const HEL={chill:H('chill'),cool:H('cool'),hard:H('hard')};const tk=c=>S.taken.push(c[0]);
+  Q.push({title:'Course registration',html:`<p>Registration portal opens at midnight. Half the batch is refreshing. Your CDCs are fixed, but you get to pick a HEL.</p>`,opts:[
+    {l:`${HEL.chill[1]}: the legendary chill HEL`,s:'Grading is famously kind',f:()=>{tk(HEL.chill);S.courses.push(crs(HEL.chill,{easy:true,d:4}));ef({mood:4});return 'Snagged a seat in the chill HEL. Seniors call it a "CG booster".'}},
+    {l:`${HEL.cool[1]}: actually sounds interesting`,s:'More fun, some ECA',f:()=>{tk(HEL.cool);S.courses.push(crs(HEL.cool));ef({mood:3,eca:3,smarts:1});return 'You picked the interesting HEL. Your inner liberal arts kid is thrilled.'}},
+    {l:`${HEL.hard[1]}: tough, but brain gains`,s:'You will get sharper',f:()=>{tk(HEL.hard);S.courses.push(crs(HEL.hard,{d:-6}));ef({smarts:4,stress:4});return `${HEL.hard[1]}. Your wingies call you insane.`}}]});
+}
+function bosm(){
+  S.cnt.fest++;
+  return {title:'BOSM is here!',html:`<p>The sports fest takes over campus. Teams from colleges across the country, the ground is packed, and ${S.hostel} Bhawan wants you on the team.</p>`,opts:[
+    {l:`Play for ${S.hostel} Bhawan`,s:'Sweat, glory, bruises',f:()=>{const win=Math.random()<.35+S.sk.fit/200;ef({health:win?4:-3,fit:5,social:win?10:5,mood:win?10:2});if(win)rib('BOSM Glory');return win?`${S.hostel} wins! You are carried around the ground.`:'Lost in the quarter-finals, but the whole bhawan cheered your name.'}},
+    {l:'Volunteer for the BOSM organising team',s:'Long hours, contacts',f:()=>{ef({lead:4,social:6,health:-4});return 'Ran around the ground with a walkie-talkie for four days. You know everyone now.'}},
+    {l:'Cheer from the stands, eat everything',s:'Pure vibes',f:()=>{ef({mood:8,money:-400,stress:-6});return 'You screamed yourself hoarse and ate seven samosas. Ideal BOSM.'}}]};
+}
+function oasis(){
+  S.cnt.fest++;
+  const cl=S.clubs.filter(c=>c.k==='club'),dp=S.clubs.filter(c=>c.k==='dept');
+  const opts=[];
+  if(dp.length)opts.push({l:`Work 20 hours a day in ${dp[0].n}`,s:'Rep, leadership, no sleep',f:()=>{dp[0].rep=C(dp[0].rep+18);ef({lead:5,health:-8,social:6,stress:5});return `Four days, eight hours of sleep total. But Oasis ran because ${dp[0].n} ran.`}});
+  if(cl.length)opts.push({l:`Perform with ${cl[0].n}`,s:'Your moment on stage',f:()=>{cl[0].rep=C(cl[0].rep+15);const hit=Math.random()<.45+S.sk.eca/150;ef({eca:6,social:hit?12:5,mood:hit?12:3});if(hit)rib('Oasis Star');return hit?'Standing ovation at the Audi. Your phone blows up.':'A mic died mid-performance. The crowd was kind. Mostly.'}});
+  opts.push({l:'Front row at the pronite, dance till 3',s:'Iconic, but tiring',f:()=>{ef({mood:12,health:-5,social:5,money:-600,stress:-8});if(S.pref!=='none'&&!partner()&&Math.random()<.5)spawnCrush('in the pronite crowd');return 'Lost your voice, found your people. Peak Oasis.'}});
+  opts.push({l:'Head home for the long weekend',s:'Ghar ka khana',f:()=>{ef({health:6,stress:-12,mood:4,social:-3});bond(S.ppl[0],5);return 'Mummy made your favourites every day. Your soul is fed.'}});
+  return {title:'Oasis!',html:'<p>The cultural fest is here. The clock tower is lit up, crowds from every college are pouring in, and the pronite lineup just dropped.</p>',opts};
+}
+function apogee(){
+  S.cnt.fest++;
+  return {title:'APOGEE!',html:'<p>The tech fest rolls in. Paper presentations, hackathons, robotics wars and talks by people with very impressive LinkedIns.</p>',opts:[
+    {l:'Pull an all-night hackathon',s:'Coding, maybe a prize',f:()=>{const win=Math.random()<.2+S.sk.coding/150;ef({coding:6,proj:1,health:-5,money:win?10000:0,mood:win?12:3});if(win)rib('Hackathon Winner');return win?'Your team won ₹10,000. Connu splurge for a week.':'No prize, but your repo has 4 stars now. One is from your mom.'}},
+    {l:'Present a paper',s:'Research cred',f:()=>{ef({research:3,smarts:3,stress:4});return 'You presented to three judges and one confused fachcha. The judges liked it.'}},
+    {l:'Attend talks and network',s:'Smarts and contacts',f:()=>{ef({smarts:3,social:4});return 'You asked a sharp question at a talk. A startup founder gave you their card.'}},
+    {l:'Treat it as a week off',s:'Recharge',f:()=>{ef({mood:6,stress:-10,health:4});return 'Slept, ate, watched three seasons of something.'}}]};
+}
+function breakEvent(){
+  const N=S.N;
+  if(S.sem%2){
+    Q.push({title:'Winter break',html:'<p>Compres over. The train home is packed with BITSians. Two weeks of home food and relatives asking about your CG.</p>',opts:[
+      {l:'Rest, eat, repeat',s:'Full recharge',f:()=>{ef({health:12,stress:-25,mood:8});bond(S.ppl[0],5);return 'You gained 2 kg and your soul healed.'}},
+      {l:'Do an online course over break',s:'Get ahead',f:()=>{ef({smarts:4,coding:4,stress:-10});return 'Finished a course on the side. Next sem you will be ahead.'}},
+      {l:'Trip with the wing to the mountains',s:'Memories, money gone',f:()=>{ef({mood:15,social:8,stress:-20,money:-6000});ppl('wingie').forEach(w=>bond(w,10));return 'Freezing nights, overpriced Maggi, best trip ever.'}}]});
+    return;
+  }
+  if(S.sem===2)Q.push({title:'First summer',html:'<p>First year done! What will you do with two months?</p>',opts:[
+    {l:'Learn to code properly',s:'Coding up',f:()=>{ef({coding:10,proj:1,stress:-10});return 'You built a to-do app and felt like a founder.'}},
+    {l:'Study ahead for second year',s:'Smarts up',f:()=>{ef({smarts:6,stress:-5});return 'You studied ahead for second year. Nobody understood why.'}},
+    {l:'Total chill summer',s:'Rest',f:()=>{ef({health:12,mood:12,stress:-30});return 'You slept till noon for 60 days. Deserved.'}}]});
+  if(S.sem===4){
+    const st=S.cg>=8.5?'a national research lab in Bangalore':S.cg>=7.3?'a software firm in Pune':S.cg>=6?'a steel plant in Jamshedpur':'a cement factory in the middle of nowhere';
+    Q.push({title:'PS-1 allotment',html:`<p>Practice School 1 time. Allotment is by CG, and yours lands you at <b>${st}</b> for the summer.</p>`,opts:[
+      {l:'Give it your all',s:'Learn, network, impress',f:()=>{S.ps1=st;ef({smarts:3,coding:3,lead:2,stress:5,proj:1});return `PS-1 at ${st}: you impressed your mentor and got a glowing evaluation.`}},
+      {l:'Do the minimum, enjoy the city',s:'Vibes over viva',f:()=>{S.ps1=st;ef({mood:10,stress:-10,social:4});return `PS-1 at ${st}: presentations copied from the last batch, weekends well spent.`}}]});
+  }
+  if(S.sem===N-2){
+    const sc=S.cg*8+S.sk.coding*.35+Math.min(S.sk.proj,6)*3+Math.min(S.sk.research,15)*1.5+R(-10,10);
+    const t=sc>=105?'a big tech internship in Bangalore':sc>=85?'a funded startup in Gurgaon':sc>=65?'a research internship with a prof':'no internship; you stay home and upskill';
+    Q.push({title:'Summer internship',html:`<p>The big pre-final summer. Your applications land you: <b>${t}</b>.</p>`,opts:[{l:'Make the most of it',f:()=>{S.intern=t;ef(sc>=65?{coding:6,proj:2,smarts:3}:{coding:4,stress:-5});if(sc>=105)S.flags.ppoChance=1;return sc>=105?'You shipped real code to millions of users. A PPO is on the table.':'Solid summer. Your resume is stronger.'}}]});
+  }
+  if(S.dual&&S.sem===8)Q.push({title:'Your single-degree batch graduates',html:'<p>Convocation photos everywhere. Your wingies from the single-degree side are leaving Pilani with jobs and gowns. You have one more year. Dualite life.</p>',opts:[
+    {l:'Attend their convocation and cry a bit',f:()=>{ef({mood:4,social:4});return 'You cheered loudest. Group photo at the clock tower. Next year it is you.'}},
+    {l:'Make friends with the juniors',f:()=>{ef({social:6});ppl('wingie').forEach(w=>bond(w,-5));S.ppl.push(person('wingie',ppl('wingie')[0].g,{tr:'a junior who adopted you'}));return 'New wing, new people. Dualites adapt.'}}]});
+}
+function promotions(){
+  S.clubs.forEach(c=>{
+    let r=c.rank;
+    if(r===0&&c.rep>=30)r=1;
+    if(r===1&&c.rep>=55&&S.sem>=4)r=2;
+    if(r===2&&c.rep>=80&&S.sem>=6&&S.sk.lead>=15)r=3;
+    if(r!==c.rank){c.rank=r;ef({lead:4,social:4});addLog(`Promoted to ${RANKS[r]} in ${c.n}!`,[],'big2');if(r===3){rib('Dept Head');S.title=S.title||`Head of ${c.n}`}}
+  });
+}
+function placement(second){
+  return {title:second?'Placements: second chance':'Placement season: Day 0',html:`<p>${second?'The second phase of placements is open. Fewer companies, but real offers.':'The Placement Unit email drops. Day 0 is next week. Formal shirts are being ironed all over the bhawan.'}</p><p>CG ${S.cg.toFixed(2)} · Coding ${S.sk.coding} · Projects ${S.sk.proj}</p>`,opts:[
+    {l:'Sit for placements',s:'Tests, interviews, nerves',f:()=>{S.flags.sat=1;return placeResult(second)}},
+    ...(second?[]:[{l:'Opt out: go for an MS abroad',s:'GRE, SOPs, research',f:()=>{S.path='ms';ef({gre:3});return 'You opted out. Applications season begins: GRE, LORs, and an SOP rewritten 14 times.'}},
+    {l:'Opt out: crack CAT for an MBA',s:'IIM dreams',f:()=>{S.path='cat';ef({cat:3});return 'You opted out to chase an IIM call. Mocks every Sunday.'}},
+    {l:'Opt out: go full-time on a startup',s:'High risk, high vibes',f:()=>{S.path='startup';ef({startup:5});return 'You told your parents you are "building something". The silence was loud.'}}])]};
+}
+function placeResult(second){
+  const cs=CIRC.includes(S.br),eco=S.msc==='B3'||S.msc==='B4';
+  const sc=S.cg*9+S.sk.coding*(cs?.3:.15)+Math.min(S.sk.proj,6)*2.5+Math.min(S.sk.research,15)+S.sk.lead*.1+S.st.social*.05+(S.flags.ppoChance?10:0)+(S.dual?4:0)+R(-10,10)+(second?12:0);
+  let o=null;
+  if(sc>=128)o=P(cs?['Gooble India · SDE · ₹54 LPA','Quantum Squirrel Capital · Quant · ₹62 LPA']:eco?['Quantum Squirrel Capital · Quant · ₹62 LPA','McKinzy & Co · Consultant · ₹38 LPA']:['McKinzy & Co · Consultant · ₹38 LPA','Quantum Squirrel Capital · Quant · ₹62 LPA']);
+  else if(sc>=110)o=P(cs?['Macrosoft · SDE · ₹42 LPA','Goldwomen Sachs · Analyst · ₹30 LPA']:['Goldwomen Sachs · Analyst · ₹30 LPA','Shellshock Energy · Graduate Engineer · ₹24 LPA']);
+  else if(sc>=93)o=P(cs?['Flopkart · SDE · ₹28 LPA','Amazin · SDE · ₹32 LPA']:['Reliable Industries · GET · ₹14 LPA','Tata Steelworks · GET · ₹12 LPA']);
+  else if(sc>=76)o=P(['DataDhaba Analytics · Analyst · ₹12 LPA','Nimbus Consulting · Associate · ₹14 LPA']);
+  else if(sc>=58)o='MassRecruit Infotech · Trainee · ₹4.5 LPA';
+  if(o){S.place=o;ef({mood:15,stress:-20});if(!second&&sc>=110)rib('Day 0 Placed');return `Offer letter! ${o}. The wing celebrates by throwing you in the cooler water.`}
+  ef({mood:-12,stress:10});return second?'No offer this time. It stings, but it is not the end.':'No offer in the first phase. There is a second phase next sem.';
+}
+function ps2Choice(){
+  return {title:'Final sem: PS-2 or thesis?',html:`<p>Your last sem. Go to a PS-2 station for six months (allotted by CG), or stay on campus for a thesis with a prof?</p>`,opts:[
+    {l:'PS-2 at an industry station',s:'Possible PPO, corporate life',f:()=>{S.ps2='ps';return 'PS-2 it is. Packing your formals.'}},
+    {l:'On-campus thesis',s:'Research cred, one last Pilani sem',f:()=>{S.ps2='thesis';ef({research:3});return 'Thesis it is. One more sem of Connu chai and Pilani sunsets.'}}]};
+}
+function suElection(){
+  const can=S.sk.lead>=15||S.clubs.some(c=>c.rank>=2);
+  if(!can)return {title:'SU elections',html:'<p>SU election season. Posters everywhere, speeches at the Rotunda, and every candidate suddenly knows your name.</p>',opts:[{l:'Vote and eat free samosas',f:()=>{ef({mood:3});return 'Democracy and samosas. A good week.'}}]};
+  return {title:'SU elections',html:'<p>Your seniors and club junta are pushing you to contest for SU General Secretary. Campaigning will eat your sem.</p>',opts:[
+    {l:'Contest! Speeches at the Rotunda',s:'Big risk, big title',f:()=>{const w=Math.random()<.2+S.st.social/250+S.sk.lead/200;ef({stress:10,prep:-10,social:8,lead:w?15:6});if(w){S.title='SU General Secretary';rib('SU Gen Sec');return 'You won! SU General Secretary.'}return 'Lost by 41 votes. Your speech still trends on the batch group.'}},
+    {l:'Campaign for a friend instead',s:'Safer',f:()=>{ef({lead:4,social:5});return 'Your friend won, and you are now very well connected.'}},
+    {l:'Nah, I have compres',s:'Focus',f:()=>{ef({prep:5});return 'You skipped the circus and studied.'}}]};
+}
+function spawnCrush(where){
+  if(S.pref==='none'||crush()||partner())return;
+  const g=S.pref==='any'?P(['m','f']):S.pref;
+  const p=person('crush',g,{bond:R(15,30)});S.ppl.push(p);
+  addLog(`You noticed ${p.n} ${where}. Your heart did a little Oasis pronite thing.`,[],'big2');
+}
+
+/* ---------- random events ---------- */
+const EV=[
+ {id:'anc',t:()=>`2 AM. ${first(W())} bangs on your door: "ANC chal, Maggi and cheese toast!"`,o:[{l:'Go',f:()=>{ef({mood:6,social:4,health:-2,money:-150});S.cnt.anc++;bond(W(),5);return 'Cheese toast at 2:30 AM fixed everything.'}},{l:'Sleep',f:()=>{ef({health:3});return 'You chose sleep. Your 8 AM self thanks you.'}}]},
+ {id:'pyq',c:()=>senior()&&senior().bond>=40,t:()=>`${first(senior())} ${senior().g==='f'?'didi':'bhaiya'} offers a Drive link: "PYQs for all your courses. Asli fundae."`,o:[{l:'Take it, obviously',f:()=>{ef({prep:10});bond(senior(),4);return 'Five years of PYQs. Patterns emerge. You feel unstoppable.'}},{l:'I will figure it out myself',f:()=>{ef({smarts:2});return 'Respect. Slightly dumb, but respect.'}}]},
+ {id:'aandhi',t:()=>'An aandhi hits Pilani. Your room is now roughly 30% Thar desert.',o:[{l:'Clean it all up',f:()=>{ef({health:2,mood:-2});return 'An hour of sweeping. You found a sock you lost in week 1.'}},{l:'Embrace the sand',f:()=>{ef({health:-4,mood:2});return 'You sleep on sand. Your sinuses file a complaint.'}}]},
+ {id:'power',c:()=>S.sem%2===0,t:()=>'Power cut in the bhawan. It is 44°C and the cooler is dead.',o:[{l:'Sleep on the roof with the wing',f:()=>{ef({social:6,mood:5});ppl('wingie').forEach(w=>bond(w,4));return 'Stars, gossip, a peacock screaming at 4 AM. Core memory.'}},{l:'Escape to the AC library',f:()=>{ef({prep:6});return 'Cool air and accidental productivity.'}}]},
+ {id:'surprise',t:()=>`Your IC announces a surprise quiz tomorrow in ${P(S.courses).code}.`,o:[{l:'Night-long ghot session',f:()=>{ef({prep:7,stress:6,health:-2});return 'Three hours of sleep and you knew every answer. Almost.'}},{l:'Pray at Saraswati Mandir',f:()=>{S.flags.luck=true;ef({stress:-6,mood:3});return 'The marble temple at sunset calms you. You feel lucky for the next exam.'}}]},
+ {id:'plag',t:()=>`Your assignment code matches ${first(W())}'s "suspiciously". The IC wants to see you both.`,o:[{l:'Confess and apologise',f:()=>{ef({stress:6,mood:-4});S.courses.forEach(c=>c.lab=Math.max(0,c.lab-2));return 'Marks deducted, but the IC appreciated the honesty.'}},{l:'Deny everything',f:()=>{if(Math.random()<.4){ef({stress:15,mood:-10});S.courses.forEach(c=>c.lab=0);rib('Disciplinary Committee Regular');return 'The plag report was 94% identical. Zero in evals and a DC warning.'}ef({stress:5});return 'You got away with it. Barely. Never again.'}}]},
+ {id:'mess',t:()=>'The mess served "special paneer" today. It looks... special.',o:[{l:'Eat it, you paid for it',f:()=>{if(Math.random()<.3){ef({health:-8});S.sick=true;return 'Food poisoning. You and Medc are close friends now.'}ef({health:1});return 'It was fine! Shockingly fine.'}},{l:'Order from Connu instead',f:()=>{ef({money:-250,mood:3});return 'Paneer roll from Connu. Wallet cries, stomach smiles.'}}]},
+ {id:'cgcall',t:()=>'Papa calls: "Beta, CG kitna hai?"',o:[{l:'Tell the truth',f:()=>{const ok=!S.cg||S.cg>=7;bond(S.ppl[1],ok?6:-6);ef({stress:ok?-3:6});return ok?'He sounds proud. Happy call.':'Silence, then "Mehnat karo." It stings.'}},{l:'Round it up a little',f:()=>{ef({stress:5});S.flags.lied=1;return 'You said a slightly bigger number. The grade sheet arrives home next month...'}}]},
+ {id:'laptop',t:()=>'Your laptop dies three days before evals. Black screen, weird smell.',o:[{l:'Repair at the Connu shop',f:()=>{ef({money:-4500,stress:4});return 'Back to life for ₹4,500.'}},{l:"Borrow a wingie's laptop",f:()=>{bond(W(),-4);ef({stress:6});return 'Survived on a borrowed laptop with 19 tabs you were not allowed to close.'}}]},
+ {id:'monkey',t:()=>'A monkey has stolen your jeans off the drying line and is sitting on the bhawan roof.',o:[{l:'Chase it',f:()=>{const w=Math.random()<.4;ef({health:-2,mood:w?6:-3,social:3});return w?'You got the jeans back. The wing filmed everything. You are a reel now.':'The monkey wins. It wears your jeans better anyway.'}},{l:'Let it go',f:()=>{ef({money:-1200,mood:-2});return 'New jeans from Connu. The monkey sends its regards.'}}]},
+ {id:'peacock',t:()=>'A peacock is staring at you outside FD-II. It is not blinking.',o:[{l:'Take a photo for the gram',f:()=>{ef({social:3,mood:3});return 'Your post got 300 likes. Pilani peacocks are elite content.'}},{l:'Back away slowly',f:()=>{ef({mood:1});return 'Wise. The peacock wins this round.'}}]},
+ {id:'poster',c:()=>S.clubs.some(c=>c.k==='dept'),t:()=>'Your dept senior: "Need posters on every wall by 6 AM." It is 1 AM.',o:[{l:'Do it',f:()=>{const d=S.clubs.find(c=>c.k==='dept');d.rep=C(d.rep+8);ef({health:-4,lead:2});return 'Posters up, sunrise watched from NAB. The senior remembers this.'}},{l:'Say you have a quiz',f:()=>{const d=S.clubs.find(c=>c.k==='dept');d.rep=C(d.rep-5);return 'The senior says "cool" in a way that is definitely not cool.'}}]},
+ {id:'lan',t:()=>'Valorant LAN tournament in the wing tonight. Losers buy Connu for everyone.',o:[{l:'Play',f:()=>{const w=Math.random()<.5;ef({mood:7,social:4,prep:-2,money:w?0:-500});return w?'Clutch ace in the final round. Wing legend.':'You lost and bought chai for nine people.'}},{l:'Skip it',f:()=>{ef({prep:3});return 'You studied with headphones on to block the screaming.'}}]},
+ {id:'crushc',c:()=>S.pref!=='none'&&!crush()&&!partner()&&S.sem>1,t:()=>'Someone cute keeps sitting near you in the LTC. Today they asked for a pen.',o:[{l:'Lend the pen and say hi',f:()=>{spawnCrush('in the LTC');ef({mood:4});return 'You lent the pen. You are not getting it back. Worth it.'}},{l:'Panic and stare at the board',f:()=>{ef({mood:-2});return 'The moment passed. The pen is safe though.'}}]},
+ {id:'skydate',c:()=>!!partner(),t:()=>`${first(partner())} texts: "Walk to Sky lawns tonight? Stars are out."`,o:[{l:'Go',f:()=>{bond(partner(),8);ef({mood:8,stress:-6});S.cnt.dates++;return 'Desert sky, a thousand stars, one very good conversation.'}},{l:'Midsem prep, sorry',f:()=>{bond(partner(),-6);ef({prep:4});return 'They said "it is fine". It was not fine.'}}]},
+ {id:'fever',t:()=>'A viral fever is ripping through the bhawan. Half the wing is at Medc.',o:[{l:'Go to Medc early, stock up',f:()=>{ef({health:3,money:-100});return 'Paracetamol, ORS, and a doctor who has seen it all. You stay healthy.'}},{l:'I have a strong immune system',f:()=>{if(Math.random()<.5){S.sick=true;ef({health:-6});return 'You did not have a strong immune system.'}return 'You actually dodged it.'}}]},
+ {id:'hack',t:()=>'There is a 36-hour hackathon this weekend. The prize is ₹25,000.',o:[{l:'Form a team and go',f:()=>{const w=Math.random()<.15+S.sk.coding/180;ef({coding:5,proj:1,health:-4,money:w?25000:0,mood:w?12:2});if(w)rib('Hackathon Winner');return w?'You won! ₹25,000 split four ways.':'No prize, but you learned more in 36 hours than in a whole sem.'}},{l:'Sleep through the weekend',f:()=>{ef({health:5,stress:-5});return 'Rested. Unbothered.'}}]},
+ {id:'breakup',t:()=>`${first(W())} is sitting in the dark after a breakup, playing sad songs.`,o:[{l:'Stay up and listen',f:()=>{bond(W(),12);ef({social:2,health:-1});return 'You talked till 4 AM. A friendship got permanent.'}},{l:'Make a meme about it for the wing group',f:()=>{bond(W(),-12);ef({social:3});return 'The meme went viral. Your wingie has not forgiven you.'}}]},
+ {id:'sop',c:()=>S.sem>=3,t:()=>'A prof you impressed offers you an SOP (study oriented project) for credits.',o:[{l:'Take it',f:()=>{ef({research:5,smarts:3,stress:4});rib('Research Nerd');return 'You now have a project and a future LOR.'}},{l:'Politely decline',f:()=>'You declined. More free time, less CV.'}]},
+ {id:'bumps',t:()=>`It's ${first(W())}'s birthday. The wing is planning birthday bumps at midnight.`,o:[{l:'Join in',f:()=>{bond(W(),6);ef({social:4,mood:5});return 'Bumps delivered, cake smeared, everyone happy.'}},{l:'Gift a cake instead',f:()=>{bond(W(),9);ef({money:-450});return 'A proper cake from Connu. Classy.'}}]},
+ {id:'fachcha',c:()=>S.sem>=3,t:()=>'A nervous fachcha stops you outside the LTC: "Any fundae for MATH F111?"',o:[{l:'Give real fundae',f:()=>{ef({social:4,lead:3,mood:3});return 'You gave the speech your seniors gave you. You are officially a senior.'}},{l:'Tell them to ghot everything',f:()=>{ef({mood:1});return 'Terrible advice, delivered with confidence.'}}]},
+ {id:'startup',c:()=>S.sem>=3&&!S.flags.startup,t:()=>`${first(W())} wants to build a startup: "Chai delivery to every bhawan. Next unicorn."`,o:[{l:'I am in',f:()=>{S.flags.startup=1;ef({startup:5,stress:4});return 'You are now a co-founder. You have a logo and zero revenue.'}},{l:'Nah, focus on CG',f:()=>'You passed. You will tell this story either way someday.'}]},
+ {id:'leak',t:()=>'WhatsApp rumour: "Midsem paper leaked!" A blurry photo is going around.',o:[{l:'Ignore it',f:()=>{ef({prep:3});return 'It was fake. Everyone who studied from it got wrecked. You did not.'}},{l:'Study only from the leak',f:()=>{ef({prep:-6,stress:8});return 'It was last year\u2019s paper with a filter on it.'}}]},
+ {id:'jaipur',t:()=>`${first(W())}: "Jaipur this weekend? Bus at 6 AM, back Sunday night."`,o:[{l:'Go',f:()=>{ef({money:-2500,mood:12,stress:-12,social:4,prep:-3});bond(W(),6);return 'Forts, lassi, a bus ride full of songs.'}},{l:'Stay back',f:()=>{ef({prep:4});return 'You stayed. The photos on the group hurt a little.'}}]},
+ {id:'seat',t:()=>'Library rush. Someone has "reserved" the last seat with a bag and left for three hours.',o:[{l:'Move the bag and sit',f:()=>{ef({prep:4,stress:2});return 'They came back and glared. You kept ghotting.'}},{l:'Go study in the wing',f:()=>{ef({prep:1,mood:1});return 'You studied for 20 minutes and then a LAN party started.'}}]},
+ {id:'parents',c:()=>S.sem>=2,t:()=>'Surprise! Your parents are visiting Pilani this weekend.',o:[{l:'Show them around campus',f:()=>{bond(S.ppl[0],8);bond(S.ppl[1],8);ef({mood:6,money:3000});return 'Clock tower, Saraswati Mandir, Connu. Papa slipped you ₹3,000 before leaving.'}},{l:'Hide your messy room first',f:()=>{ef({stress:3,mood:3});return 'You cleaned for three hours. Mummy still found the Maggi stash.'}}]},
+ {id:'mcn',c:()=>S.cg>=8.5,t:()=>'Email from the scholarship division: you qualify for a merit scholarship this sem.',o:[{l:'Accept, obviously',f:()=>{ef({money:15000,mood:8});rib('Merit Scholar');return 'Fee waiver plus a stipend. CG really does pay.'}}]},
+ {id:'lend',t:()=>`${first(W())} asks to borrow ₹2,000 "till next week, pakka".`,o:[{l:'Lend it',f:()=>{const back=Math.random()<.6;ef({money:back?0:-2000});bond(W(),6);return back?'Got it back with a treat at Connu.':'Next week became next sem. Classic.'}},{l:'Say you are broke too',f:()=>{bond(W(),-3);return 'Probably true anyway.'}}]},
+ {id:'flash',c:()=>S.sem%2===1,t:()=>'A flash mob for Oasis promo is happening at the clock tower. They need more people.',o:[{l:'Jump in',f:()=>{ef({social:6,mood:6,eca:2});return 'You danced badly, enthusiastically, and now you are in the aftermovie.'}},{l:'Watch and film',f:()=>{ef({mood:2});return 'Great footage. Zero risk.'}}]},
+ {id:'cheat',c:()=>!!partner()&&partner().bond<40,t:()=>`You heard ${first(partner())} was at Connu with someone else. Twice.`,o:[{l:'Talk it out',f:()=>{if(Math.random()<.5){bond(partner(),10);return 'It was a project partner. Awkward, but you are closer now.'}breakUp();return 'The talk did not go well. It is over.'}},{l:'Ignore it',f:()=>{bond(partner(),-5);ef({stress:6});return 'You said nothing. It eats at you.'}}]},
+ {id:'cricket',t:()=>'Inter-wing cricket match on the ground. Your wing is one player short.',o:[{l:'Pad up',f:()=>{ef({health:3,fit:3,social:5,mood:4});return 'You hit a six into the mess window. Legendary, and slightly illegal.'}},{l:'Be the scorer',f:()=>{ef({social:2});return 'Your commentary was gold.'}}]},
+ {id:'ttbad',t:()=>'The new timetable dropped: three 8 AMs and a lab ending at 7 PM on Fridays.',o:[{l:'Accept your fate',f:()=>{ef({stress:4});return 'You set five alarms. Two of them will work.'}},{l:'Fight the system on course swap',f:()=>{const w=Math.random()<.4;ef({stress:w?-4:6});return w?'Swap successful. No 8 AMs on Monday.':'Swap rejected. The portal hates you personally.'}}]},
+ {id:'dcut',c:()=>S.dual&&S.sem<=2,t:()=>'Your MSc batch group is only talking about one thing: last year\u2019s allotment cutoffs. "A7 went at 9.1 bro."',o:[{l:'Lock in for allotment',f:()=>{ef({prep:8,stress:5});return 'You stuck a sticky note on your wall: "A7 or bust". Motivation unlocked.'}},{l:'Whatever happens, happens',f:()=>{ef({stress:-6,mood:3});return 'Zen dualite mode. Your blood pressure thanks you.'}}]},
+ {id:'dsingle',c:()=>S.dual&&S.sem<=2,t:()=>'A single-degree wingie jokes: "Bro, you are not even an engineer yet." The wing laughs.',o:[{l:'Roast them back',f:()=>{ef({social:4,mood:3});return '"At least I will have two degrees, you will have one and an attitude." The wing goes wild.'}},{l:'Laugh it off',f:()=>{ef({mood:1});return 'Dualite patience. You will get your revenge at allotment.'}}]},
+ {id:'dmsc',c:()=>S.dual&&S.sem>=3&&S.sem<=4,t:()=>`Your MSc ${MSC[S.msc]} class is tiny. The prof knows everyone and notices when you bunk.`,o:[{l:'Attend religiously',f:()=>{ef({prep:6,smarts:1});return 'The prof now calls on you by name. Your evals will reflect it.'}},{l:'Bunk anyway',f:()=>{ef({mood:3,prep:-3});return 'The prof looked straight at your empty seat. In the next class, at you.'}}]},
+ {id:'dfundae',c:()=>S.dual&&S.sem>=3,t:()=>'A final-year dualite gives you fundae: "MSc courses are your CG booster. Do not sleep on them."',o:[{l:'Take notes',f:()=>{ef({prep:6,smarts:1});return 'Asli fundae received. You plan the next sem around it.'}},{l:'Nod and forget',f:()=>'You forgot by the time you reached Connu.'}]},
+];
+function randEvent(){
+  const ok=EV.filter(e=>(!e.c||e.c())&&(!S.cd[e.id]||S.turn-S.cd[e.id]>14));
+  if(!ok.length)return;
+  const e=P(ok);S.cd[e.id]=S.turn;
+  Q.push({title:'Meanwhile in Pilani',html:`<p>${esc(e.t())}</p>`,opts:e.o});
+}
+function breakUp(){const p=partner();if(!p)return;p.role='ex';p.bond=C(p.bond-30);ef({mood:-15,stress:8});addLog(`You and ${p.n} broke up.`,[],'bad')}
+
+/* ---------- sheet ---------- */
+function sheet(title,body,btns,opt){
+  opt=opt||{};BTN=btns;locked=!!opt.lock;
+  $('#shT').textContent=title;
+  $('#shX').classList.toggle('hide',locked);
+  $('#shB').innerHTML=(opt.banner?`<div class="banner">${opt.banner}</div>`:'')+body+`<div class="opts">${btns.map((b,i)=>`<button class="opt${b.pri?' pri':''}" data-i="${i}" ${b.dis?'disabled':''}><span><b>${esc(b.l)}</b>${b.s?`<small>${esc(b.s)}</small>`:''}</span>${b.cost?`<span class="cost">${b.cost} slot${b.cost>1?'s':''}</span>`:b.tag?`<span class="cost">${esc(b.tag)}</span>`:''}</button>`).join('')}</div>`;
+  $('#sw').classList.remove('hide');
+  $('.sheet').scrollTop=0;
+}
+function closeSheet(){if(locked)return;$('#sw').classList.add('hide')}
+function showNext(){
+  if(!Q.length){locked=false;$('#sw').classList.add('hide');render();return}
+  const e=Q.shift();
+  sheet(e.title,e.html,e.opts.map(o=>({l:o.l,s:o.s,pri:o.pri,run:()=>{
+    if(o.end){S.over=o.end;save();locked=false;$('#sw').classList.add('hide');showEnd();return}
+    const b=snap(),t=o.f?o.f():'';const d=diffs(b);
+    if(t){addLog(t,d);save();render();sheet(e.title,`<p>${esc(t)}</p><div>${chips(d)}</div>`,[{l:'Continue',pri:1,run:showNext}],{lock:true})}
+    else{save();render();showNext()}
+  }})),{lock:true});
+}
+function act(o,menu){
+  if(o.cost&&S.slots<o.cost){menu('Out of free slots this week. Hit Next week.');return}
+  S.slots-=o.cost||0;
+  const b=snap(),t=o.f();const d=diffs(b);
+  addLog(t,d);save();render();
+  if(Q.length){$('#sw').classList.add('hide');showNext();return}
+  menu(`${esc(t)}<div>${chips(d)}</div>`);
+}
+function mk(list,menu){return list.map(o=>o.run?o:Object.assign({},o,{run:()=>act(o,menu)}))}
+
+/* ---------- menus ---------- */
+function mAcad(ban){
+  const ps=S.courses[0].t==='ps',sn=senior();
+  const lvl=S.prep>=75?'Compre-ready':S.prep>=50?'Decent':S.prep>=25?'Shaky':'Clueless';
+  const list=S.courses.map(c=>`<tr><td>${esc(c.code)}<br><small>${esc(c.n)}</small></td><td>${c.easy||c.d>=3?'<span class="up">Chill</span>':c.d<=-4?'<span class="dn">Tough</span>':'Okay'}</td><td>${c.q.length?c.q.join(', '):'—'}</td><td>${c.mid==null?'—':c.mid}</td></tr>`).join('');
+  sheet('Academics',`<p><b>Sem prep: ${S.prep}/100</b> · ${lvl}</p><div class="pb"><i style="width:${S.prep}%"></i></div><p style="font-size:13px;color:var(--mut)">Prep drives every exam. The weekly plan Study hard adds +12 a week. ${S.slots} free slots left. CG ${S.cg?S.cg.toFixed(2):'—'}</p><table><tr><th>Course</th><th>Feel</th><th>Quizzes</th><th>Midsem</th></tr>${list}</table>`,mk([
+    {l:ps?'Grind at the PS station':'Extra ghot session in the library',s:'+9 prep',cost:1,f:()=>{ef({prep:R(8,10),stress:3});return ps?'A 12-hour day at the station. Your mentor nods approvingly.':P(['Found a seat near the AC in the library. Productive day.','Two chapters done. Chai break earned.'])}},
+    {l:'Group study with the wing',s:'+6 prep, friends',cost:1,f:()=>{ef({prep:6,social:2});ppl('wingie').forEach(w=>bond(w,2));return 'Group study: 50% study, 50% memes. Still counts.'}},
+    {l:'Fundae and PYQs from your senior',s:sn&&sn.bond>=30?'+10 prep':'Your senior needs to like you more (bond 30+)',cost:1,dis:!sn||sn.bond<30||ps,f:()=>{ef({prep:10});bond(sn,2);return `${first(sn)} drew the whole course on one page. "Bas itna aata hai compre mein."`}},
+    {l:ps?'Impress your PS mentor':"Visit the IC's chamber",s:'+5 prep, better evals',cost:1,f:()=>{ef({prep:5});S.courses.forEach(c=>c.lab=Math.min(10,c.lab+2));return ps?'Weekly update with clean charts. Mentor: "Good work."':'The IC explained it again, slowly. Then remembered your name in class.'}},
+    {l:'Pull an all-nighter',s:'+15 prep, hurts health',cost:2,f:()=>{ef({prep:15,health:-7,stress:7});return 'Chai, PYQs, sunrise from your window. You know things now.'}},
+    {l:'Copy the assignment',s:'Better evals, 20% chance of getting caught',cost:1,dis:ps,f:()=>{if(Math.random()<.2){S.courses.forEach(c=>c.lab=0);ef({stress:12,mood:-8});return 'Caught by the plag checker. Zero in evals and a stern email from the IC.'}S.courses.forEach(c=>c.lab=Math.min(10,c.lab+3));return 'Copied, changed variable names, submitted at 11:59 PM.'}}],mAcad),{banner:ban});
+}
+function mCareer(ban){
+  const y=yr();
+  sheet('Career & money',`<p>${S.slots} free slots left · ${fmt(S.money)} in the bank</p>`,mk([
+    {l:'Grind Leetcode and Codeforces',s:'+Coding',cost:1,f:()=>{ef({coding:R(3,5),stress:2});return P(['Solved four mediums and one hard. The hard was mostly the editorial.','Your Codeforces rating went up 40. Screenshot sent to the wing.'])}},
+    {l:'Build a side project',s:'+Coding, +Projects',cost:2,f:()=>{ef({coding:3,proj:1,mood:3});return P(['You built a mess menu app. The whole bhawan uses it now.','Shipped a bot that tells you which Connu shop is open.'])}},
+    {l:'Ask a prof for an LOP or DOP',s:y>=2?'+Research, needs decent CG':'Second year onwards',cost:1,dis:y<2,f:()=>{if(S.cg>=7||Math.random()<.4){ef({research:4,smarts:2});return 'The prof agreed. You have a lab project and a desk in the lab.'}ef({mood:-3});return 'The prof said "come back with a better CG". Brutal, fair.'}},
+    {l:'CAT prep',s:y>=3?'Quant, verbal, mocks':'Third year onwards',cost:1,dis:y<3,f:()=>{ef({cat:3,smarts:1,stress:2});return 'Took a mock. 94 percentile. Your coaching group is impressed.'}},
+    {l:'GRE and applications prep',s:y>=3?'For an MS abroad':'Third year onwards',cost:1,dis:y<3,f:()=>{ef({gre:3,smarts:1});return 'You learned 80 words you will never use, ever.'}},
+    ...(S.flags.startup||S.path==='startup'?[{l:'Work on the startup',s:'+Startup',cost:1,f:()=>{ef({startup:4,stress:3,coding:1});return P(['Pitched to a visiting alum. They said "interesting". That counts.','You got your first ten paying users. Nine are wingies.'])}}]:[]),
+    {l:'Online tutoring for BITSAT aspirants',s:'+₹1,500',cost:1,f:()=>{ef({money:1500,stress:2});return 'You explained rotational motion to a kid in Kota. They actually got it.'}},
+    {l:'Freelance web dev gig',s:S.sk.coding>=30?'+₹5,000':'Needs Coding 30+',cost:2,dis:S.sk.coding<30,f:()=>{ef({money:5000,coding:2,stress:3});return 'A Jaipur boutique has a website now. You have ₹5,000.'}}],mCareer),{banner:ban});
+}
+function mCampus(ban){
+  sheet('Campus life',`<p>${S.slots} free slots left · ${fmt(S.money)}</p>`,mk([
+    {l:'Chai and Maggi at Connu',s:'₹80 · mood, social',cost:1,f:()=>{ef({money:-80,mood:5,social:3,stress:-3});S.cnt.connu++;if(S.cnt.connu>=20)rib('Connu Regular');if(S.pref!=='none'&&!crush()&&!partner()&&Math.random()<.15)spawnCrush('at the next table in Connu');return P(['Chai, Maggi and gossip about who is dating whom.','You sat at Connu for two hours and solved nothing. Perfect.','The Connu bhaiya knows your order now.'])}},
+    {l:'Midnight run to ANC',s:'₹150 · mood, costs sleep',cost:1,f:()=>{ef({money:-150,mood:6,health:-2,social:2});S.cnt.anc++;if(S.cnt.anc>=12)rib('ANC Insomniac');return 'Cheese toast at 1 AM with strangers who become friends.'}},
+    {l:'Walk to Saraswati Mandir at sunset',s:'Big stress relief',cost:1,f:()=>{ef({stress:-10,mood:4});return 'White marble glowing orange, peacocks on the lawn. You breathe again.'}},
+    {l:'Movie screening at the Audi',s:'Free · mood',cost:1,f:()=>{ef({mood:6,stress:-5,social:1});return 'Free movie, packed Audi, the whole hall clapped at the hero entry.'}},
+    {l:'Gym at the SAC',s:'Health, fitness',cost:1,f:()=>{ef({health:5,fit:3,mood:2,stress:-2});S.cnt.gym++;if(S.cnt.gym>=20)rib('SAC Gym Bro');return P(['Leg day. Stairs to your room are now your enemy.','You lifted, you sweated, you took one mirror selfie.'])}},
+    {l:'Football or cricket at the ground',s:'Health, social',cost:1,f:()=>{ef({health:4,fit:2,social:3});return 'Evening game in the desert breeze. You scored once and celebrated for ten minutes.'}},
+    {l:'Valorant LAN with the wing',s:'Mood, social',cost:1,f:()=>{ef({mood:7,social:3,health:-1,prep:-1});ppl('wingie').forEach(w=>bond(w,2));return 'Five hours, three rage quits, one legendary clutch.'}},
+    {l:'Sleep for 14 hours',s:'Big health, big rest',cost:1,f:()=>{ef({health:8,stress:-8});return 'You woke up and it was a different day. You feel brand new.'}},
+    {l:'Weekend trip to Jaipur',s:'₹2,500 · huge mood boost',cost:2,f:()=>{ef({money:-2500,mood:14,stress:-15,social:4});return 'Hawa Mahal, kachori, a sleepy bus ride back. Reset complete.'}},
+    {l:'Shopping at Connu and online',s:'₹1,500 · mood',cost:1,f:()=>{ef({money:-1500,mood:6});return 'New hoodie, new earphones, lighter wallet.'}},
+    {l:'Visit Medc',s:S.sick?'You are sick, get treated':'Check-up',cost:1,f:()=>{const was=S.sick;S.sick=false;ef({health:was?14:5,money:-100});return was?'Paracetamol and rest advice. Fever gone.':'The doctor says you are fine and to drink more water.'}}],mCampus),{banner:ban});
+}
+function mClubs(ban){
+  const mine=S.clubs.map(c=>({l:c.n,s:`${RANKS[c.rank]} · Rep ${c.rep}/100 · put in work`,cost:1,f:()=>{c.rep=C(c.rep+R(7,11));ef(c.t==='coding'?{coding:2,social:2}:c.t==='smarts'?{smarts:2,social:2}:c.k==='dept'?{lead:2,social:3}:{eca:3,social:2,mood:2});return P([`Put in serious work at ${c.n}. The seniors noticed.`,`Late-night session with ${c.n}. This is your crowd.`])}}));
+  const can=S.clubs.length<4;
+  sheet('Clubs & depts',`<p>${S.slots} free slots left. Earn rep to get promoted at sem end (Junior → Coordi → Core → Head). The Club grind plan adds rep every week.</p>${S.clubs.length?'':'<p>You have not joined anything yet. BITS life is half clubs and depts.</p>'}`,
+    mk(mine,mClubs).concat(can?[{l:'Audition for a club',s:'Cultural, technical, more',tag:'Browse',run:()=>mJoin('club')},{l:'Join a fest dept',s:'Oasis, APOGEE and BOSM run on these',tag:'Browse',run:()=>mJoin('dept')}]:[]),{banner:ban});
+}
+function mJoin(k,ban){
+  const list=(k==='club'?CLUBS:DEPTS).filter(c=>!S.clubs.some(x=>x.id===c[0]));
+  sheet(k==='club'?'Club auditions':'Fest departments',`<p>${S.slots} free slots left. ${k==='club'?'Auditions can go either way.':'Depts take anyone willing to work like crazy.'}</p>`,mk(list.map(c=>({l:c[1],s:k==='club'?'Audition':'Join as a junior',cost:1,f:()=>{
+    const ok=k==='dept'||Math.random()<.55+S.st.social/250+S.sk.eca/200+(S.sem<=2?.15:0);
+    if(!ok){ef({mood:-4});return `Did not make it into ${c[1]} this time. Try again later.`}
+    S.clubs.push({id:c[0],n:c[1],t:c[2]||'dept',k,rank:0,rep:5});ef({social:3,mood:4});
+    return k==='club'?`You are in ${c[1]}! The seniors are already planning your first all-nighter.`:`Welcome to ${c[1]}. Sleep is now optional.`}})),b=>mClubs(b)).concat([{l:'Back',run:()=>mClubs()}]),{banner:ban});
+}
+function mPeople(ban){
+  const roles={mom:'Mother',dad:'Father',wingie:'Wingie',senior:'Senior',crush:'Crush',partner:'Partner',ex:'Ex'};
+  sheet('People',`<p>${S.slots} free slots left</p>`,S.ppl.map(p=>({l:p.n,s:`${roles[p.role]}${p.tr?' · '+p.tr:''} · Bond ${p.bond}/100`,tag:'Talk',run:()=>mPerson(p.id)})),{banner:ban});
+}
+function mPerson(id,ban){
+  const p=S.ppl.find(x=>x.id===id);if(!p){mPeople();return}
+  const back=b=>mPerson(id,b);let L=[];
+  if(p.role==='mom'||p.role==='dad')L=[
+    {l:'Call home',s:'Mood, bond',cost:1,f:()=>{bond(p,6);ef({mood:4,stress:-3});return p.role==='mom'?'Mummy asked if you are eating properly four times. You feel loved.':'Papa talked about the stock market for 20 minutes, then said "proud of you".'}},
+    {l:'Ask for money',s:'+₹3,000, bond drops',cost:1,f:()=>{const amt=p.bond>50?3000:1500;bond(p,-6);ef({money:amt});return `${fmt(amt)} credited with a lecture about "the value of money".`}},
+    {l:'Send them your grade sheet',s:'Depends on your CG',cost:1,dis:!S.hist.length,f:()=>{if(S.flags.lied&&S.cg<7){bond(p,-10);S.flags.lied=0;return 'The real CG does not match what you told them. Long silence.'}const d=S.cg>=8?8:S.cg>=6.5?0:-8;bond(p,d);return d>0?'Instant forward to the family WhatsApp group.':d<0?'"We need to talk." Oh no.':'"Okay beta." Neutral. Safe.'}}];
+  else if(p.role==='wingie')L=[
+    {l:'Gossip till 3 AM',s:'Bond, social',cost:1,f:()=>{bond(p,7);ef({social:3,health:-1});return `You and ${first(p)} solved every problem in the batch except your own.`}},
+    {l:'Treat them at Connu',s:'₹200 · big bond',cost:1,f:()=>{bond(p,10);ef({money:-200,mood:3});S.cnt.connu++;return `Paneer rolls and chai on you. ${first(p)} owes you one.`}},
+    {l:'Study together',s:'Prep and bond',cost:1,f:()=>{bond(p,4);ef({prep:5});return 'Group study: 40% study, 60% memes. Still counts.'}},
+    {l:'Prank them',s:'Risky',cost:1,f:()=>{const w=Math.random()<.5;bond(p,w?5:-10);ef({mood:w?5:-2,social:w?3:0});return w?'The fake "IC wants to meet you" email worked perfectly. Even they laughed.':'They did not find it funny. At all.'}}];
+  else if(p.role==='senior')L=[
+    {l:'Ask for fundae',s:'Bond, gyaan',cost:1,f:()=>{bond(p,8);ef({smarts:1,social:2,prep:2});return `${first(p)} gave you the full fundae on profs, electives and PS stations.`}},
+    {l:'Treat them at ANC',s:'₹250 · bond',cost:1,f:()=>{bond(p,10);ef({money:-250});return 'Senior treated, senior pleased. Investments.'}}];
+  else if(p.role==='crush')L=[
+    {l:'Chat at Connu',s:'Bond',cost:1,f:()=>{bond(p,R(6,11));ef({mood:3});return `You and ${first(p)} talked about everything and nothing. They laughed at your joke.`}},
+    {l:'Ask them out',s:p.bond>=50?'Good chance':'Risky, bond is low',cost:1,f:()=>{const ok=Math.random()<p.bond/100+S.st.social/400;if(ok){p.role='partner';ef({mood:15,social:5});rib('Committed');return `${first(p)} said yes! You are officially a Pilani couple.`}bond(p,-15);ef({mood:-10});return `${first(p)} said "you are like a really good friend". Pain.`}},
+    {l:'Move on',s:'Remove from your life',run:()=>{S.ppl=S.ppl.filter(x=>x!==p);addLog(`You decided to move on from ${p.n}.`);save();render();mPeople('You moved on.')}}];
+  else if(p.role==='partner')L=[
+    {l:'Date at Sky lawns',s:'Bond, mood',cost:1,f:()=>{bond(p,8);ef({mood:7,stress:-5});S.cnt.dates++;return 'Stars, a shared earphone, chai in paper cups.'}},
+    {l:'Dinner date at Connu',s:'₹400 · bond',cost:1,f:()=>{bond(p,10);ef({money:-400,mood:6});S.cnt.dates++;return 'The fanciest table at Connu. Very romantic. Very loud.'}},
+    {l:'Gift something nice',s:'₹1,200 · big bond',cost:1,f:()=>{bond(p,14);ef({money:-1200});return `${first(p)} loved it.`}},
+    {l:'Break up',s:'End it',cost:1,f:()=>{breakUp();return 'It is over. The wing brings ice cream.'}}];
+  else L=[{l:'Say hi at Connu',s:'Awkward',cost:1,f:()=>{bond(p,4);return 'It was awkward. But civil.'}}];
+  sheet(p.n,`<p>Bond ${p.bond}/100 · ${S.slots} free slots left</p><div class="pb"><i style="width:${p.bond}%;background:var(--pink)"></i></div>`,mk(L,back).concat([{l:'Back to people',run:()=>mPeople()}]),{banner:ban});
+}
+function mProfile(){
+  const cgb=S.hist.length?`<div class="cgb">${S.hist.map(h=>`<div style="height:${Math.max(8,h.sg*10)}%">${h.sg.toFixed(1)}</div>`).join('')}</div><p style="font-size:12px;color:var(--mut)">SGPA by sem</p>`:'<p>No grades yet. Compres come at the end of every sem.</p>';
+  sheet('Profile',`<div class="kv"><span>Name</span><span>${esc(S.name)}</span><span>ID</span><span>${S.id}</span><span>Degree</span><span>${esc(brName())}</span><span>Programme</span><span>${S.dual?'Dual degree, 5 years':'Single degree, 4 years'} · BITSAT ${S.bitsat}</span><span>Bhawan</span><span>${S.hostel}</span><span>Home</span><span>${esc(S.home)}</span><span>CG</span><span>${S.cg?S.cg.toFixed(2):'—'}${S.prob?` · probation ${S.prob}/3`:''}</span><span>Money</span><span>${fmt(S.money)}</span>${S.title?`<span>Title</span><span>${esc(S.title)}</span>`:''}${S.place?`<span>Placement</span><span>${esc(S.place)}</span>`:''}${S.ps1?`<span>PS-1</span><span>${esc(S.ps1)}</span>`:''}</div>
+  <p class="sec">CG history</p>${cgb}
+  <p class="sec">Skills</p><div class="kv">${Object.keys(SKN).map(k=>`<span>${SKN[k]}</span><span>${S.sk[k]}</span>`).join('')}</div>
+  <p class="sec">Clubs & depts</p><p>${S.clubs.length?S.clubs.map(c=>`${esc(c.n)} (${RANKS[c.rank]})`).join(', '):'None yet'}</p>
+  <p class="sec">Ribbons</p><p>${S.rib.length?S.rib.map(r=>`<span class="chip">${esc(r)}</span>`).join(' '):'None yet'}</p>`,
+  [{l:'Start a new life',s:'Your current life will be lost',run:()=>sheet('Start over?','<p>This deletes your current BITSian.</p>',[{l:'Yes, start a new life',pri:1,run:()=>{try{localStorage.removeItem(KEY)}catch(e){}S=null;Q=[];$('#sw').classList.add('hide');showIntro()}},{l:'Cancel',run:mProfile}])}]);
+}
+function mGloss(){sheet('BITS lingo',`<dl class="gl">${GLOSS.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`,[])}
+
+/* ---------- render ---------- */
+function render(){
+  if(!S)return;
+  $('#av').textContent=S.name[0].toUpperCase();
+  $('#gName').textContent=S.name;
+  $('#gSub').textContent=`${S.id} · ${brName()} · ${S.hostel} Bhawan`;
+  $('#gWhen').textContent=when();
+  $('#gCG').textContent=S.cg?`CG ${S.cg.toFixed(2)}`:'CG —';
+  $('#gMoney').textContent=fmt(S.money);
+  $('#slotTxt').textContent=`${S.slots} free slot${S.slots===1?'':'s'}`;
+  $('#stats').innerHTML=`<div class="st"><span>Prep</span><b><i style="width:${S.prep}%;background:var(--blue2)"></i></b><span>${S.prep}</span></div>`+Object.keys(STN).map(k=>`<div class="st"><span>${STN[k]}</span><b><i style="width:${S.st[k]}%;background:${STC[k]}"></i></b><span>${S.st[k]}</span></div>`).join('')+(S.sick?'<div class="st" style="color:var(--bad)">Sick: visit Medc</div>':'');
+  $('#planTxt').textContent=`This week's plan: ${PLANS[S.plan].d}`;
+  $('#plans').innerHTML=Object.keys(PLANS).map(k=>`<button data-plan="${k}" aria-pressed="${S.plan===k}">${PLANS[k].n}</button>`).join('');
+  const lg=$('#log');
+  lg.innerHTML=S.log.slice(-160).map(e=>e.h?`<div class="lh">${esc(e.h)}</div>`:`<div class="lg ${e.c}">${esc(e.t)}${e.d&&e.d.length?`<div>${chips(e.d)}</div>`:''}</div>`).join('');
+  lg.scrollTop=lg.scrollHeight;
+}
+function begin(){$('#intro').classList.add('hide');$('#end').classList.add('hide');$('#game').classList.remove('hide');render()}
+function showIntro(){$('#game').classList.add('hide');$('#end').classList.add('hide');$('#intro').classList.remove('hide');const l=load();$('#cont').classList.toggle('hide',!(l&&!l.over))}
+
+/* ---------- ending ---------- */
+function outcome(){
+  if(S.over!=='grad')return null;
+  if(S.ps2==='ps'&&S.ps2g&&['A','A-','B'].includes(S.ps2g)&&(!S.place||Math.random()<.4)){S.ppo=1;rib('PPO Holder')}
+  if(S.path==='ms'){const sc=S.cg*8+Math.min(S.sk.research,15)*2+Math.min(S.sk.gre,12)*2+R(-10,10);return sc>=110?(rib('Grad School Abroad'),'MS admit at a top-10 US university, with funding'):sc>=85?(rib('Grad School Abroad'),'MS admit at a solid university in Germany'):'Rejections this cycle. Reapplying next year with a stronger profile'}
+  if(S.path==='cat'){const pc=Math.min(99.98,Math.round((62+S.st.smarts*.2+Math.min(S.sk.cat,15)*1.3+R(-6,5))*100)/100);if(pc>=99){rib('IIM Bound');return `CAT ${pc} percentile: converted an IIM A/B/C call`}return pc>=95?`CAT ${pc} percentile: admit at a newer IIM`:`CAT ${pc} percentile: preparing for another attempt`}
+  if(S.path==='startup'||(S.flags.startup&&!S.place)){const sc=Math.min(S.sk.startup,30)*1.6+S.sk.coding*.3+S.st.social*.2+R(-20,20);if(sc>=70){rib('Startup Founder');return 'Your startup raised a seed round. LinkedIn goes wild'}return 'The startup pivoted to selling chai at Connu. Still profitable, technically'}
+  if(S.ppo)return S.place?`${S.place}, plus a PPO from your PS-2 station`:'Converted a PPO from your PS-2 station';
+  return S.place||'Graduated unplaced. Off-campus hunt begins, armed with a BITS degree';
+}
+function showEnd(){
+  if(S.out===undefined){
+    S.out=outcome();
+    if(S.over==='grad'){
+      if(S.cg>=9)rib('Ghotu Supreme');
+      if(S.cg>=6.5&&S.cg<8&&S.st.mood>=60)rib('Chill Pill');
+      if(S.cnt.nc>=3)rib('NC Collector');
+      if(S.cnt.fest>=10)rib('Fest Junkie');
+      if(S.dual)rib('Five-Year Dualite');
+      if(ppl('wingie').length&&ppl('wingie').every(w=>w.bond>=80))rib('Wing Family Forever');
+      if(S.pref!=='none'&&!partner()&&!S.ppl.some(p=>p.role==='ex'))rib('Single Since BITSAT');
+    }
+  }
+  const out=S.out;
+  const T={grad:['Graduated from BITS Pilani!',S.dual?'Five years, two degrees, countless Connu chais.':'Four years, one clock tower, countless Connu chais.'],drop:['Discontinued','The academic counselling board ended your BITS run early.'],medical:['Medical leave','You went home to recover. Health first, always.']}[S.over];
+  $('#eT').textContent=T[0];$('#eS').textContent=`${S.name} · ${S.id} · ${T[1]}`;
+  $('#eF').innerHTML=`<div><b>${S.cg?S.cg.toFixed(2):'—'}</b>Final CG</div><div><b>${S.hist.length}/${S.N}</b>Sems done</div><div><b>${S.rib.length}</b>Ribbons</div><div><b>${S.cnt.connu}</b>Connu visits</div>`;
+  const p=partner(),best=ppl('wingie').sort((a,b)=>b.bond-a.bond)[0];
+  const L=[`Degree: ${brName()}, ${S.hostel} Bhawan`,out?`Outcome: ${out}`:null,S.title?`Campus title: ${S.title}`:null,
+    S.clubs.length?`Clubs & depts: ${S.clubs.map(c=>`${c.n} (${RANKS[c.rank]})`).join(', ')}`:'Never joined a club. A quiet few years.',
+    S.ps1?`PS-1 at ${S.ps1}`:null,S.intern?`Summer internship: ${S.intern}`:null,
+    best?`Best wingie: ${best.n} (bond ${best.bond})`:null,p?`Graduated in a relationship with ${p.n}`:'Graduated single',
+    `${S.cnt.study} study-hard weeks, ${S.cnt.anc} ANC runs, ${S.cnt.gym} gym sessions, ${S.cnt.fest} fests, ${S.cnt.nc} NCs`].filter(Boolean);
+  $('#eL').innerHTML=L.map(x=>`<li>${esc(x)}</li>`).join('');
+  $('#eR').innerHTML=S.rib.length?S.rib.map(r=>`<span>${esc(r)}</span>`).join(''):'<p>No ribbons this life.</p>';
+  S.summary=`${T[0]}\n${S.name} (${S.id})\nFinal CG: ${S.cg?S.cg.toFixed(2):'—'}\n${L.join('\n')}\nRibbons: ${S.rib.join(', ')||'none'}`;
+  save();
+  $('#game').classList.add('hide');$('#intro').classList.add('hide');$('#end').classList.remove('hide');window.scrollTo(0,0);
+}
+
+/* ---------- wiring ---------- */
+$('#fHome').innerHTML=STATES.map(s=>`<option>${s}</option>`).join('');
+$('#fHome').value=P(STATES);
+$('#newf').addEventListener('submit',e=>{e.preventDefault();Q=[];newLife()});
+$('#cont').addEventListener('click',()=>{S=load();if(!S)return;if(S.over){showEnd();return}begin()});
+$('#bNext').addEventListener('click',nextWeek);
+$('#shX').addEventListener('click',closeSheet);
+$('#sw').addEventListener('click',e=>{if(e.target.id==='sw')closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+$('#shB').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b||b.disabled)return;const o=BTN[+b.dataset.i];if(o&&o.run)o.run()});
+$('#plans').addEventListener('click',e=>{const b=e.target.closest('[data-plan]');if(!b||!S||locked)return;S.plan=b.dataset.plan;save();render()});
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{if(locked||!S)return;({acad:mAcad,career:mCareer,campus:mCampus,clubs:mClubs,people:mPeople})[b.dataset.tab]()}));
+$('#bProfile').addEventListener('click',()=>{if(!locked&&S)mProfile()});
+$('#bGloss').addEventListener('click',()=>{if(!locked)mGloss()});
+$('#eNew').addEventListener('click',()=>{try{localStorage.removeItem(KEY)}catch(e){}S=null;Q=[];showIntro()});
+$('#eCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(S.summary||'');$('#eCopy').textContent='Copied!'}catch(e){$('#eCopy').textContent='Copy blocked here'}});
+
+function start(d){
+  const s=(d&&d.S)||load();
+  if(s&&s.v===2){S=s;if(S.over){showEnd();return}begin();return}
+  showIntro();
+}
+window.claude?.hot?.snapshot?.(()=>({S}));
+const h=window.claude?.hot;
+h?.ready?h.ready(start):start(h?.data??{});
+}
+</script>
+</body></html>
